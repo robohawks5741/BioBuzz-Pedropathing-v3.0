@@ -53,6 +53,24 @@ public class flywheelTest extends LinearOpMode {
                 subsystemController.launchDoorClosed -= 0.01;
             }
 
+            if (gamepad2.dpadUpWasPressed()){
+                Constants.RobotConstants.idlePower += 0.005;
+            } else if (gamepad2.dpadDownWasPressed()){
+                Constants.RobotConstants.idlePower -= 0.005;
+            }
+
+            if (gamepad2.dpadLeftWasPressed()){
+                launchRPM -= 25;
+            } else if (gamepad2.dpadRightWasPressed()){
+                launchRPM += 25;
+            }
+
+            if (gamepad2.leftBumperWasPressed()) {
+                subsystemController.intakepow -= 0.025;
+            } else if (gamepad2.rightBumperWasPressed()) {
+                subsystemController.intakepow += 0.025;
+            }
+
             //manual launcher door control
             if (gamepad1.leftBumperWasPressed()) {
                 subsystemController.submitSubSysRequest(subsystemController.launchDoorOpen, Constants.feedPriorities.driver,2);
@@ -61,7 +79,7 @@ public class flywheelTest extends LinearOpMode {
             }
 
             //manual feed control
-            subsystemController.submitSubSysRequest(clamp(gamepad1.right_trigger-gamepad1.left_trigger, -0.75,0.75), Constants.feedPriorities.driver, 0);
+            subsystemController.submitSubSysRequest(clamp(gamepad1.right_trigger-gamepad1.left_trigger, -1,1), Constants.feedPriorities.driver, 0);
 
 
             //toggles launch cycle
@@ -87,7 +105,14 @@ public class flywheelTest extends LinearOpMode {
             telemetry.addData("launchDoorOpen", subsystemController.launchDoorOpen);
             telemetry.addData("launchDoorClosed", subsystemController.launchDoorClosed);
             telemetry.addData("launchDoorPosition", subsystemController.launchDoor.getPosition());
+            telemetry.addData("idlePower", Constants.RobotConstants.idlePower);
             telemetry.addData("cycleStarted", subsystemController.cycleStarted);
+            telemetry.addData("launchRPM", launchRPM);
+            telemetry.addData("intakePower", subsystemController.intakepow);
+
+            if (subsystemController.cycleStarted) {
+                gamepad1.rumble(1,1,10);
+            }
 
             telemetry.addData("Current RPM (1)", subsystemController.launchMotor.getVelocity()*(60.0/28.0));
             telemetry.addData("Current RPM (2)", subsystemController.launchMotor2.getVelocity()*(60.0/28.0));

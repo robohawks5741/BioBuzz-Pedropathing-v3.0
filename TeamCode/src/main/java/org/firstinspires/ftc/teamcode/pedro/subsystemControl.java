@@ -5,6 +5,7 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -18,7 +19,8 @@ public class subsystemControl {
 
     public DcMotorEx launchMotor;
     public DcMotorEx launchMotor2;
-    public DcMotorSimple feed;
+    public DcMotorEx feed;
+    public double intakepow = 0.6;
     public Servo launchDoor;
     public double targetRPM;
     double overspeedTolerance = 50;
@@ -27,7 +29,7 @@ public class subsystemControl {
     public VoltageSensor batteryVoltageSensor;
     public double launchRPM = Constants.RobotConstants.launchRPM;
     OpMode runningOpMode;
-    public double launchDoorClosed = 0.25;
+    public double launchDoorClosed = 0.27;
     public double launchDoorOpen = 0.19;
 
 
@@ -62,9 +64,12 @@ public class subsystemControl {
         launchMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         launchMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
 
+
         //feed motor
-        feed = opMode.hardwareMap.get(DcMotorSimple.class, "feed");
+        feed = opMode.hardwareMap.get(DcMotorEx.class, "feed");
         feed.setDirection(DcMotorSimple.Direction.REVERSE);
+        feed.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
 
         launchDoor = opMode.hardwareMap.get(Servo.class, "launchDoor");
 
@@ -82,6 +87,7 @@ public class subsystemControl {
     public void updateAll() {
         updateFeed();
         updateLaunch();
+        updateDoor();
         launchRPM = Constants.RobotConstants.launchRPM;
         runningOpMode.telemetry.update();
         Scheduler.execute();
@@ -133,13 +139,21 @@ public class subsystemControl {
                     double motorRPM = launchMotor.getVelocity()*(60.0/28.0);
                     cycleStarted = true;
                     submitSubSysRequest(launchRPM, feedPriorities.launchCycle, 1);
-                    if (Math.abs(targetRPM - motorRPM) < 150 && elapsedTime.time(TimeUnit.SECONDS) > 0.8) {
+                    if (Math.abs(targetRPM - motorRPM) < 35 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
                         //submitSubSysRequest(1, feedPriorities.launchCycle, 0);
-                        submitSubSysRequest(0.8, feedPriorities.launchCycle, 0);
+                        /*if (elapsedTime.time(TimeUnit.SECONDS) < 0.75) {
+                            submitSubSysRequest(1,feedPriorities.launchCycle,0);
+                        } else {
+                            submitSubSysRequest(0.7, feedPriorities.launchCycle, 0);
+                        }*/
+                        submitSubSysRequest(intakepow,feedPriorities.launchCycle,0);
 
+
+                    } else if (elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
+
+                        //submitSubSysRequest(0.6, feedPriorities.launchCycle, 0);
                     } else {
-
-                        submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
+                        //submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
                     }
                     //telemetry.addData("LaunchCycleRunning", true);
 
@@ -277,6 +291,7 @@ public class subsystemControl {
         currentDoorRequest = null;
     }
 
+    //TODO: Make feed velocity-based rather than power based
     /**
      * Sets the power of the feed motor
      * @param power whether to run the feed or not
