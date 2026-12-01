@@ -69,7 +69,6 @@ public class subsystemControl {
         feed = opMode.hardwareMap.get(DcMotorEx.class, "feed");
         feed.setDirection(DcMotorSimple.Direction.REVERSE);
         feed.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        
 
 
         launchDoor = opMode.hardwareMap.get(Servo.class, "launchDoor");
