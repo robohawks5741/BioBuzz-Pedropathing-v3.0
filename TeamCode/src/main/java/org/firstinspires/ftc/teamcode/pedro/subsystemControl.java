@@ -82,6 +82,7 @@ public class subsystemControl {
     public void updateAll() {
         updateFeed();
         updateLaunch();
+        updateDoor();
         launchRPM = Constants.RobotConstants.launchRPM;
         runningOpMode.telemetry.update();
         Scheduler.execute();
