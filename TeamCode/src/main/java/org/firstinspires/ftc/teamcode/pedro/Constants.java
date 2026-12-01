@@ -81,8 +81,8 @@ public class Constants {
     public static class RobotConstants {
         public static int selectedPath = 0;
 
-        public static double launchRPM = 2000;
-        public static double idlePower = 0.33;
+        public static double launchRPM = 2075;
+        public static double idlePower = 0.5;
 
         public static PoseFactory poseFactory = PoseFactory.degrees();
 
