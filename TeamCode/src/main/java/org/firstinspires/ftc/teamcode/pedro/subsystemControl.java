@@ -69,6 +69,7 @@ public class subsystemControl {
         feed = opMode.hardwareMap.get(DcMotorEx.class, "feed");
         feed.setDirection(DcMotorSimple.Direction.REVERSE);
         feed.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        
 
 
         launchDoor = opMode.hardwareMap.get(Servo.class, "launchDoor");
@@ -139,7 +140,7 @@ public class subsystemControl {
                     double motorRPM = launchMotor.getVelocity()*(60.0/28.0);
                     cycleStarted = true;
                     submitSubSysRequest(launchRPM, feedPriorities.launchCycle, 1);
-                    if (Math.abs(targetRPM - motorRPM) < 35 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
+                    if (Math.abs(targetRPM - motorRPM) < 75 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
                         //submitSubSysRequest(1, feedPriorities.launchCycle, 0);
                         /*if (elapsedTime.time(TimeUnit.SECONDS) < 0.75) {
                             submitSubSysRequest(1,feedPriorities.launchCycle,0);
@@ -149,11 +150,8 @@ public class subsystemControl {
                         submitSubSysRequest(intakepow,feedPriorities.launchCycle,0);
 
 
-                    } else if (elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
-
-                        //submitSubSysRequest(0.6, feedPriorities.launchCycle, 0);
-                    } else {
-                        //submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
+                    }  else {
+                        submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
                     }
                     //telemetry.addData("LaunchCycleRunning", true);
 
@@ -292,6 +290,7 @@ public class subsystemControl {
     }
 
     //TODO: Make feed velocity-based rather than power based
+
     /**
      * Sets the power of the feed motor
      * @param power whether to run the feed or not
