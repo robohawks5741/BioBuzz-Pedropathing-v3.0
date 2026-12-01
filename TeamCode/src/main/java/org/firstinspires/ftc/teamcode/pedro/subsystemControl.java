@@ -301,6 +301,7 @@ public class subsystemControl {
         double rpm = power * 400;
         double tps = rpm * Constants.RobotConstants.intakeTPR/60;
         feed.setPower(power);
+        //just work
     }
 
     /**
