@@ -84,6 +84,9 @@ public class Constants {
         public static double launchRPM = 2075;
         public static double idlePower = 0.5;
 
+        public static double intakeTPR = 145.1;
+        public static double launchTPR = 28;
+
         public static PoseFactory poseFactory = PoseFactory.degrees();
 
         public static Pose redNorthCellAim = poseFactory.of(58, 96, 0);
