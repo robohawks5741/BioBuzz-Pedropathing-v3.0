@@ -69,6 +69,8 @@ public class subsystemControl {
         feed = opMode.hardwareMap.get(DcMotorEx.class, "feed");
         feed.setDirection(DcMotorSimple.Direction.REVERSE);
         feed.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        feed.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        feed.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         
 
 
@@ -289,13 +291,15 @@ public class subsystemControl {
         currentDoorRequest = null;
     }
 
-    //TODO: Make feed velocity-based rather than power based
-
+//Todo find maximum velocity under maximum load
+    
     /**
-     * Sets the power of the feed motor
-     * @param power whether to run the feed or not
+     * Sets the velocity of the feed motor
+     * @param power modifier of velocity from (-1,1) where 1 is max velocity under load
      */
     private void feed(double power) {
+        double rpm = power * 400;
+        double tps = rpm * Constants.RobotConstants.intakeTPR/60;
         feed.setPower(power);
     }
 
