@@ -97,6 +97,7 @@ public class autoControl {
         tempOverrideLastCycle = tempOverride;
     }
     public void updatePath(){
+        Scheduler.reset();
         currentPath = line( //sets the current path as current location -> targetCell
                 follower.pose(),
                 targetCell).linear(follower.pose().heading(), targetCell.heading());
