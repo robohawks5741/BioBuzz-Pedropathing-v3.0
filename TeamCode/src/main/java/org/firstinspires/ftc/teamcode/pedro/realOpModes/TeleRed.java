@@ -24,6 +24,9 @@ public class TeleRed extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
 
         autoController.initializeAutoControl(this,isRedSide);
+        //Claims the launch motors, feed motor, launch door and voltage sensor from the hardware map.
+        //Without this every subsystem handle is null and nothing downstream of a request moves.
+        subsystemController.initializeSubsystems(this);
 
         waitForStart();
         while (opModeIsActive()) {
@@ -67,6 +70,21 @@ public class TeleRed extends LinearOpMode {
                     subsystemController.launchCycle().cancel();
                 }
             }
+
+            telemetry.addData("tempOverride", tempOverride);
+            telemetry.addData("aimOnly", aimOnly);
+            telemetry.addData("Target RPM", subsystemController.targetRPM);
+            telemetry.addData("Current RPM", subsystemController.launchMotor.getVelocity() * (60.0 / 28.0));
+            telemetry.addData("launchCycle.isScheduled", subsystemController.launchCycle().isScheduled());
+            telemetry.addData("Robot X", autoController.follower.pose().x());
+            telemetry.addData("Robot Y", autoController.follower.pose().y());
+            telemetry.addData("Robot Heading", Math.toDegrees(autoController.follower.pose().heading()));
+
+            /* Must be last in the loop, and must be called every cycle: this is what actually
+               drives the feed/launch/door hardware from the requests submitted above, and it is
+               also the single Scheduler.execute() that steps the launch cycle and the follower's
+               path commands. */
+            subsystemController.updateAll();
         }
 
 
