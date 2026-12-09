@@ -32,7 +32,17 @@ public class subsystemControl {
     OpMode runningOpMode;
     public double launchDoorClosed = 0.27;
     public double launchDoorOpen = 0.19;
+    /**
+     * Class for feed request (constructor).
+     * on: whether to run the feed or not.
+     * priority: the priority of the feed request.
+     */
+    public class subSysRequest {
+        double value;
+        int priority;
+        // int system;
 
+    }
 
     //The current feed request to be sent to the updateFeed() method to actually run feed
     subSysRequest currentFeedRequest = new subSysRequest();
@@ -41,17 +51,7 @@ public class subsystemControl {
 
 
 
-    /**
-     * Class for feed request (constructor).
-     * on: whether to run the feed or not.
-     * priority: the priority of the feed request.
-     */
-    class subSysRequest {
-        double value;
-        int priority;
-       // int system;
 
-    }
 
     /**
      * initializes all subsystems.
@@ -62,8 +62,8 @@ public class subsystemControl {
         //launch motors
         launchMotor = opMode.hardwareMap.get(DcMotorEx.class, "testMotor2");
         launchMotor2 = opMode.hardwareMap.get(DcMotorEx.class, "testMotor");
-        launchMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        launchMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
+        launchMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        launchMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
 
 
         //feed motor

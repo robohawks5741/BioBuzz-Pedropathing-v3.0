@@ -68,6 +68,8 @@ public class TeleRed extends LinearOpMode {
                     subsystemController.launchCycle().cancel();
                 }
             }
+
+            subsystemController.updateAll();
         }
 
 
