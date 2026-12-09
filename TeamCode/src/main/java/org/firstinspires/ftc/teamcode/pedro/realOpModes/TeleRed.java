@@ -6,11 +6,12 @@ import static java.lang.Math.clamp;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.autoControl;
 import org.firstinspires.ftc.teamcode.pedro.subsystemControl;
-
+@TeleOp(name = "TeleRed")
 public class TeleRed extends LinearOpMode {
     boolean isRedSide = true; // true if red side, false if blue side
     Follower follower;
@@ -21,9 +22,10 @@ public class TeleRed extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        follower = Constants.create(hardwareMap);
-        follower.setPose(Constants.RobotConstants.start);
-        autoController.initializeAutoControl(this, follower,isRedSide);
+
+        autoController.initializeAutoControl(this,isRedSide);
+
+        waitForStart();
         while (opModeIsActive()) {
             //manual launcher control
             if (gamepad1.y) {

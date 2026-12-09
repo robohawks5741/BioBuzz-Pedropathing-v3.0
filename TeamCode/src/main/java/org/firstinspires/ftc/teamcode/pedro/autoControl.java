@@ -30,8 +30,10 @@ public class autoControl {
     Path currentPath = null;
     Path aimOnlyPath = null;
 
-    public void initializeAutoControl(OpMode opMode, Follower follower, boolean isRedSide){
-        this.follower=follower;
+    public void initializeAutoControl(OpMode opMode, boolean isRedSide){
+        //this.follower=follower;
+        follower = Constants.create(opMode.hardwareMap);
+        follower.setPose(Constants.RobotConstants.start);
         this.clientOpMode=opMode;
         this.isRedSide = isRedSide;
     }
