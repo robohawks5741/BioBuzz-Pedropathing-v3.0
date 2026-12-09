@@ -25,6 +25,7 @@ public class TeleRed extends LinearOpMode {
 
         autoController.initializeAutoControl(this,isRedSide);
 
+        subsystemController.initializeSubsystems(this);
         waitForStart();
         while (opModeIsActive()) {
             //manual launcher control

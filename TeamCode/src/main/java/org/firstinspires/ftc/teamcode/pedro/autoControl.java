@@ -34,6 +34,7 @@ public class autoControl {
         //this.follower=follower;
         follower = Constants.create(opMode.hardwareMap);
         follower.setPose(Constants.RobotConstants.start);
+        targetCell = Constants.RobotConstants.redRightCell;
         this.clientOpMode=opMode;
         this.isRedSide = isRedSide;
     }
@@ -56,6 +57,8 @@ public class autoControl {
         }
     }
     public void updateAuto(boolean tempOverride, boolean aimOnly){
+
+        follower.update();
         //if in tempOverride, update the path to be from the new current position to targetCell, else do not change the path
         currentPath = tempOverride ? line(follower.pose(), targetCell).linear(follower.pose().heading(), targetCell.heading()) : currentPath;
 
