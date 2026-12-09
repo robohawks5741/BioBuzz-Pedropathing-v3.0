@@ -55,6 +55,10 @@ public class autoControl {
             updatePath();
 
         }
+
+        if (!(autoLeft || autoRight)){
+            Scheduler.reset();
+        }
     }
     public void updateAuto(boolean tempOverride, boolean aimOnly){
 
