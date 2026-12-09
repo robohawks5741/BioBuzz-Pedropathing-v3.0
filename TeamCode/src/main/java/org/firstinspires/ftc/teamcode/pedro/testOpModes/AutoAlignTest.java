@@ -38,8 +38,8 @@ public class AutoAlignTest extends LinearOpMode {
         boolean bPressedLastCycle = false;
         boolean tempOverrideLastCycle = false;
         boolean inAuto = false;
-        boolean autoNorth = false;
-        boolean autoSouth = false;
+        boolean autoLeft = false;
+        boolean autoRight = false;
         boolean tempOverride = false;
         Path currentPath = null;
         Path aimOnlyPath = null;
@@ -50,24 +50,26 @@ public class AutoAlignTest extends LinearOpMode {
             follower.update(); //update follower every cycle
 
             //Figure out which launch area/cell to go to, depends on side (isRedSide) and if robot is on the "north" or "south" (away from audience and near audience respectively, y>72) of the field
-            targetCell = follower.pose().y() > 72 ? isRedSide ? Constants.RobotConstants.redNorthCell : Constants.RobotConstants.blueNorthCell : isRedSide ? Constants.RobotConstants.redSouthCell : Constants.RobotConstants.blueSouthCell;
-            targetCellAim = follower.pose().y() > 72 ? isRedSide ? Constants.RobotConstants.redNorthCellAim : Constants.RobotConstants.blueNorthCellAim : isRedSide ? Constants.RobotConstants.redSouthCellAim : Constants.RobotConstants.blueSouthCellAim;
+            targetCell = follower.pose().y() > 72 ? isRedSide ? Constants.RobotConstants.redLeftCell : Constants.RobotConstants.blueRightCell : isRedSide ? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueLeftCell;
+            targetCellAim = follower.pose().y() > 72 ? isRedSide ? Constants.RobotConstants.redLeftCellAim : Constants.RobotConstants.blueRightCellAim : isRedSide ? Constants.RobotConstants.redRightCellAim : Constants.RobotConstants.blueLeftCellAim;
 
-            if (gamepad1.x && !xPressedLastCycle) { //Runs whenever auto is TOGGLED (aka a is being pressed but was not last cycle)
-                inAuto = autoSouth? true: !inAuto; //toggle auto
-                autoNorth = !autoNorth; //toggle autoNorth
-                autoSouth = false;
+            if (gamepad1.xWasPressed()) { //Runs whenever auto is TOGGLED (aka a is being pressed but was not last cycle)
+              //  inAuto = autoRight? true: !inAuto; //toggle auto
+                inAuto = !inAuto;
+                autoLeft = inAuto; //toggle autoLeft
+                autoRight = false;
                 currentPath = line( //sets the current path as current location -> targetCell
                         follower.pose(),
                         targetCell).linear(follower.pose().heading(), targetCell.heading());
                 Scheduler.schedule(follow(follower, currentPath)); /* Schedule the path to the scheduler (Do not do this every cycle
                 only when path has changed due to driver input) */
             }
-            if (gamepad1.b && !bPressedLastCycle) { //Runs whenever auto is TOGGLED (aka a is being pressed but was not last cycle)
+            if (gamepad1.bWasPressed()) { //Runs whenever auto is TOGGLED (aka a is being pressed but was not last cycle)
 
-                inAuto = autoNorth ? true : !inAuto; //toggle auto but if it was already in auto for the other side dont turn off
-                autoSouth = !autoSouth; //toggle autoNorth
-                autoNorth = false;
+                //inAuto = autoLeft ? true : !inAuto; //toggle auto but if it was already in auto for the other side dont turn off
+                inAuto = !inAuto;
+                autoRight = !inAuto; //toggle autoRight
+                autoLeft = false;
                 currentPath = line( //sets the current path as current location -> targetCell
                         follower.pose(),
                         targetCell).linear(follower.pose().heading(), targetCell.heading());

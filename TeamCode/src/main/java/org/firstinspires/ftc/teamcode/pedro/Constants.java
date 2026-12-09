@@ -44,10 +44,10 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(5.595218928780143);
-        c.yPodOffset.set(0.7323192235991711);
+        c.xPodOffset.set(-4.0432063425619775);
+        c.yPodOffset.set(3.0873759712759905);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
@@ -81,7 +81,7 @@ public class Constants {
     public static class RobotConstants {
         public static int selectedPath = 0;
 
-        public static double launchRPM = 2075;
+        public static double launchRPM = 2025;
         public static double idlePower = 0.5;
 
         public static double intakeTPR = 145.1;
@@ -89,16 +89,16 @@ public class Constants {
 
         public static PoseFactory poseFactory = PoseFactory.degrees();
 
-        public static Pose redNorthCellAim = poseFactory.of(58, 96, 0);
-        public static Pose redSouthCellAim = poseFactory.of(58, 46, 0);
-        public static Pose blueNorthCellAim = poseFactory.of(86, 96, 0);
-        public static Pose blueSouthCellAim = poseFactory.of(86, 46, 0);
+        public static Pose redLeftCellAim = poseFactory.of(58, 96, 0);
+        public static Pose redRightCellAim = poseFactory.of(58, 46, 0);
+        public static Pose blueRightCellAim = poseFactory.of(86, 96, 0);
+        public static Pose blueLeftCellAim = poseFactory.of(86, 46, 0);
 
         public static Pose start = poseFactory.of(8, 136, 0);
-        public static Pose redNorthCell = poseFactory.of(58, 110, -90);
-        public static Pose redSouthCell = poseFactory.of(58, 32, 90);
-        public static Pose blueNorthCell = poseFactory.of(86, 110, -90);
-        public static Pose blueSouthCell = poseFactory.of(86, 32, 90);
+        public static Pose redLeftCell = poseFactory.of(58, 110, -90);
+        public static Pose redRightCell = poseFactory.of(58, 32, 90);
+        public static Pose blueRightCell = poseFactory.of(86, 110, -90);
+        public static Pose blueLeftCell = poseFactory.of(86, 32, 90);
 
     }
 

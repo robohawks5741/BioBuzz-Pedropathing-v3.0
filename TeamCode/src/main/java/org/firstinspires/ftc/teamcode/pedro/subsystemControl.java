@@ -20,11 +20,12 @@ public class subsystemControl {
     public DcMotorEx launchMotor;
     public DcMotorEx launchMotor2;
     public DcMotorEx feed;
-    public double intakepow = 0.6;
+    public double intakepow = 0.85;
     public Servo launchDoor;
     public double targetRPM;
     double overspeedTolerance = 50;
     public boolean cycleStarted = false;
+    public boolean pauseFeed = true;
     public ElapsedTime elapsedTime = new ElapsedTime(ElapsedTime.Resolution.SECONDS);
     public VoltageSensor batteryVoltageSensor;
     public double launchRPM = Constants.RobotConstants.launchRPM;
@@ -106,7 +107,7 @@ public class subsystemControl {
 
 
         double launchTime = 4- Math.pow((-(batteryVoltageSensor.getVoltage()-13)/2), 1.8);
-        launchTime = 3;
+        launchTime = 3.5;
 
         //checks if still within time limit (launchTime)
         //if yes, spin to 3000 rpm and submit feed request to feed if up to speed
@@ -142,7 +143,7 @@ public class subsystemControl {
                     double motorRPM = launchMotor.getVelocity()*(60.0/28.0);
                     cycleStarted = true;
                     submitSubSysRequest(launchRPM, feedPriorities.launchCycle, 1);
-                    if (Math.abs(targetRPM - motorRPM) < 75 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
+                    if (targetRPM - motorRPM < 75 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
                         //submitSubSysRequest(1, feedPriorities.launchCycle, 0);
                         /*if (elapsedTime.time(TimeUnit.SECONDS) < 0.75) {
                             submitSubSysRequest(1,feedPriorities.launchCycle,0);
@@ -153,7 +154,9 @@ public class subsystemControl {
 
 
                     }  else {
-                        submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
+                        if (pauseFeed) {
+                            submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
+                        }
                     }
                     //telemetry.addData("LaunchCycleRunning", true);
 
@@ -298,9 +301,9 @@ public class subsystemControl {
      * @param power modifier of velocity from (-1,1) where 1 is max velocity under load
      */
     private void feed(double power) {
-        double rpm = power * 400;
+        double rpm = power * 750;
         double tps = rpm * Constants.RobotConstants.intakeTPR/60;
-        feed.setPower(power);
+        feed.setVelocity(tps);
     }
 
     /**
