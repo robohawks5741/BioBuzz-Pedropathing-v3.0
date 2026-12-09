@@ -94,6 +94,12 @@ public class autoControl {
     }
 
     public void updateAuto(boolean tempOverride, boolean aimOnly){
+        /* Must be first, and must run every single cycle. follower.manual(...) and the follow
+           commands only STAGE drive powers -- update() is what reads the localizer and actually
+           writes those powers to the motors. Without it the sticks do nothing and pose() stays
+           frozen at the start pose, which also breaks field-centric drive and all pathing. */
+        follower.update();
+
         if (aimOnly) {
             //Aim only: hold position and turn in place until the robot faces the target cell
             cancelFollow();

@@ -19,6 +19,9 @@ public class TeleRed extends LinearOpMode {
     subsystemControl subsystemController = new subsystemControl();
     boolean tempOverride = false;
     boolean aimOnly = false;
+    //latches true the first time any gamepad1 input reaches the opmode, so the Driver Station can
+    //show whether the gamepad is actually paired or whether the problem is further down in code
+    boolean sawGamepadInput = false;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -71,6 +74,16 @@ public class TeleRed extends LinearOpMode {
                 }
             }
 
+            if (tempOverride || gamepad1.a || gamepad1.b || gamepad1.x || gamepad1.y
+                    || gamepad1.left_trigger > 0 || gamepad1.right_trigger > 0 || gamepad1.left_bumper) {
+                sawGamepadInput = true;
+            }
+
+            //If these read 0.00 while you are pushing the sticks, the gamepad is not reaching the
+            //opmode at all and it is a Driver Station pairing problem, not a code problem.
+            telemetry.addData("gamepad1 seen", sawGamepadInput);
+            telemetry.addData("sticks LY/LX/RX", "%.2f / %.2f / %.2f",
+                    gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
             telemetry.addData("tempOverride", tempOverride);
             telemetry.addData("aimOnly", aimOnly);
             telemetry.addData("Target RPM", subsystemController.targetRPM);
