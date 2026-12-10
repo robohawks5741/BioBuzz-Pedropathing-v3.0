@@ -61,9 +61,12 @@ public class TeleRed extends LinearOpMode {
             //because a stick that drifts even a tiny bit would flip override on and off by itself.
             //Every flip stopped the path and restarted it from scratch = the robot jiggles / goes and pauses.
             //If the "Sticks" telemetry shows a resting stick above 0.1, raise this number.
-            tempOverride = (Math.abs(gamepad1.left_stick_x) > 0.1 || Math.abs(gamepad1.left_stick_y) > 0.1 || Math.abs(gamepad1.right_stick_x) > 0.1 || gamepad1.right_bumper);
+            //(right bumper is NOT in here anymore: aim moved to dpad down, and right bumper only closes the door now,
+            // so closing the door shouldn't pause auto)
+            tempOverride = (Math.abs(gamepad1.left_stick_x) > 0.1 || Math.abs(gamepad1.left_stick_y) > 0.1 || Math.abs(gamepad1.right_stick_x) > 0.1);
 
-            aimOnly = gamepad1.right_bumper;
+            //aim only: hold dpad down to turn in place and face the hive (works with auto on or off)
+            aimOnly = gamepad1.dpad_down;
             autoController.updateAuto(tempOverride, aimOnly);
 
             //manual launcher door control
@@ -87,6 +90,22 @@ public class TeleRed extends LinearOpMode {
                     launchCycle.schedule();
                 }
             }
+
+            //launcher / feed / door telemetry (auto align telemetry is added inside autoController.updateAuto())
+            //must be BEFORE updateAll(), because updateAll() is what sends telemetry to the driver station
+            telemetry.addData("aimOnly", aimOnly);
+            telemetry.addData("Powers (1)", subsystemController.launchMotor.getPower());
+            telemetry.addData("Powers (2)", subsystemController.launchMotor2.getPower());
+            telemetry.addData("Target RPM", subsystemController.targetRPM);
+            telemetry.addData("launcher #1 RPM", subsystemController.launchMotor.getVelocity()*(60.0/28.0));
+            telemetry.addData("launcher #2 RPM", subsystemController.launchMotor2.getVelocity()*(60.0/28.0));
+            //use OUR saved launchCycle: subsystemController.launchCycle() builds a new one every call, so it always says false
+            telemetry.addData("launchCycle.isScheduled", launchCycle != null && launchCycle.isScheduled());
+            telemetry.addData("launchDoorPosition", subsystemController.launchDoor.getPosition());
+            telemetry.addData("intakePower", subsystemController.intakepow);
+            telemetry.addData("feedRPM", subsystemController.feed.getVelocity() * (60.0 / Constants.RobotConstants.intakeTPR));
+            telemetry.addData("pauseFeed", subsystemController.pauseFeed);
+            telemetry.addData("cycleStarted", subsystemController.cycleStarted);
 
             subsystemController.updateAll();
         }
