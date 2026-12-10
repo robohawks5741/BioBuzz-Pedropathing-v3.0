@@ -5,6 +5,8 @@ import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.laun
 import static java.lang.Math.clamp;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -19,18 +21,17 @@ public class TeleRed extends LinearOpMode {
     subsystemControl subsystemController = new subsystemControl();
     boolean tempOverride = false;
     boolean aimOnly = false;
-    //latches true the first time any gamepad1 input reaches the opmode, so the Driver Station can
-    //show whether the gamepad is actually paired or whether the problem is further down in code
-    boolean sawGamepadInput = false;
+    Command launchCycle = null;
+    boolean backLastCycle = false;
 
     @Override
     public void runOpMode() throws InterruptedException {
+        //the scheduler is static, so clear out commands left over from the last OpMode (same as dasPathTest1 does)
+        Scheduler.reset();
 
         autoController.initializeAutoControl(this,isRedSide);
-        //Claims the launch motors, feed motor, launch door and voltage sensor from the hardware map.
-        //Without this every subsystem handle is null and nothing downstream of a request moves.
-        subsystemController.initializeSubsystems(this);
 
+        subsystemController.initializeSubsystems(this);
         waitForStart();
         while (opModeIsActive()) {
             //manual launcher control
@@ -40,16 +41,27 @@ public class TeleRed extends LinearOpMode {
                 subsystemController.submitSubSysRequest(0, Constants.feedPriorities.driver, 1);
             }
 
-            //toggle auto using x and b buttons
+            //toggle auto using x and b buttons (PlayStation: x = SQUARE = left cell, b = CIRCLE = right cell)
             if (gamepad1.xWasPressed()) {
                 autoController.toggleAuto(true);
             } else if (gamepad1.bWasPressed()) {
                 autoController.toggleAuto(false);
             }
 
+            //pose reset: put the robot in the start corner, facing the same way as the red auto start, and press back (SHARE on PlayStation).
+            //Use this whenever the robot position on telemetry doesn't match where the robot really is.
+            if (gamepad1.back && !backLastCycle) {
+                autoController.resetPose();
+            }
+            backLastCycle = gamepad1.back;
+
             //tempOverride is true if there is any input on any of the sticks
             //tempOverride is used when the driver overrides the auto pathing while in auto mode temporarily
-            tempOverride = (gamepad1.left_stick_x != 0 || gamepad1.left_stick_y != 0 || gamepad1.right_stick_x != 0 || gamepad1.right_bumper);
+            //uses a deadzone (0.1, same "is the driver touching it" threshold Pedro's own ManualDrive uses) instead of != 0,
+            //because a stick that drifts even a tiny bit would flip override on and off by itself.
+            //Every flip stopped the path and restarted it from scratch = the robot jiggles / goes and pauses.
+            //If the "Sticks" telemetry shows a resting stick above 0.1, raise this number.
+            tempOverride = (Math.abs(gamepad1.left_stick_x) > 0.1 || Math.abs(gamepad1.left_stick_y) > 0.1 || Math.abs(gamepad1.right_stick_x) > 0.1 || gamepad1.right_bumper);
 
             aimOnly = gamepad1.right_bumper;
             autoController.updateAuto(tempOverride, aimOnly);
@@ -66,37 +78,16 @@ public class TeleRed extends LinearOpMode {
 
 
             //toggles launch cycle
+            //launchCycle() builds a NEW command every call, so keep the one we scheduled to be able to cancel it
             if (gamepad1.aWasPressed()) {
-                if (!subsystemController.launchCycle().isScheduled()) {
-                    subsystemController.launchCycle().schedule();
+                if (launchCycle != null && launchCycle.isScheduled()) {
+                    launchCycle.cancel();
                 } else {
-                    subsystemController.launchCycle().cancel();
+                    launchCycle = subsystemController.launchCycle();
+                    launchCycle.schedule();
                 }
             }
 
-            if (tempOverride || gamepad1.a || gamepad1.b || gamepad1.x || gamepad1.y
-                    || gamepad1.left_trigger > 0 || gamepad1.right_trigger > 0 || gamepad1.left_bumper) {
-                sawGamepadInput = true;
-            }
-
-            //If these read 0.00 while you are pushing the sticks, the gamepad is not reaching the
-            //opmode at all and it is a Driver Station pairing problem, not a code problem.
-            telemetry.addData("gamepad1 seen", sawGamepadInput);
-            telemetry.addData("sticks LY/LX/RX", "%.2f / %.2f / %.2f",
-                    gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-            telemetry.addData("tempOverride", tempOverride);
-            telemetry.addData("aimOnly", aimOnly);
-            telemetry.addData("Target RPM", subsystemController.targetRPM);
-            telemetry.addData("Current RPM", subsystemController.launchMotor.getVelocity() * (60.0 / 28.0));
-            telemetry.addData("launchCycle.isScheduled", subsystemController.launchCycle().isScheduled());
-            telemetry.addData("Robot X", autoController.follower.pose().x());
-            telemetry.addData("Robot Y", autoController.follower.pose().y());
-            telemetry.addData("Robot Heading", Math.toDegrees(autoController.follower.pose().heading()));
-
-            /* Must be last in the loop, and must be called every cycle: this is what actually
-               drives the feed/launch/door hardware from the requests submitted above, and it is
-               also the single Scheduler.execute() that steps the launch cycle and the follower's
-               path commands. */
             subsystemController.updateAll();
         }
 

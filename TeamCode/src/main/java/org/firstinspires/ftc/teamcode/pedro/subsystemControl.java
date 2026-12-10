@@ -32,32 +32,26 @@ public class subsystemControl {
     OpMode runningOpMode;
     public double launchDoorClosed = 0.27;
     public double launchDoorOpen = 0.19;
+    /**
+     * Class for feed request (constructor).
+     * on: whether to run the feed or not.
+     * priority: the priority of the feed request.
+     */
+    public class subSysRequest {
+        double value;
+        int priority;
+        // int system;
 
+    }
 
     //The current feed request to be sent to the updateFeed() method to actually run feed
     subSysRequest currentFeedRequest = new subSysRequest();
     subSysRequest currentLaunchRequest = new subSysRequest();
     subSysRequest currentDoorRequest = new subSysRequest();
 
-    /* The single launch cycle Command instance. It has to be one instance for the lifetime of the
-       opmode: isScheduled()/cancel() are meaningless on a freshly built Command, so building a new
-       one per call made the a-button toggle always report "not scheduled" and never cancel.
-       Built lazily because the builder reads batteryVoltageSensor, which needs the hardware map. */
-    private Command launchCycleCommand = null;
 
 
 
-    /**
-     * Class for feed request (constructor).
-     * on: whether to run the feed or not.
-     * priority: the priority of the feed request.
-     */
-    class subSysRequest {
-        double value;
-        int priority;
-       // int system;
-
-    }
 
     /**
      * initializes all subsystems.
@@ -68,8 +62,8 @@ public class subsystemControl {
         //launch motors
         launchMotor = opMode.hardwareMap.get(DcMotorEx.class, "testMotor2");
         launchMotor2 = opMode.hardwareMap.get(DcMotorEx.class, "testMotor");
-        launchMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        launchMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
+        launchMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        launchMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
 
 
         //feed motor
@@ -100,10 +94,6 @@ public class subsystemControl {
         updateDoor();
         launchRPM = Constants.RobotConstants.launchRPM;
         runningOpMode.telemetry.update();
-        /* This is the ONE place the global scheduler gets stepped each loop -- it runs the
-           subsystem commands (spinTo, launchCycle) and autoControl's follow commands alike.
-           Don't add a second Scheduler.execute() anywhere in the loop: that double-steps every
-           running command, which advances the followed path twice per cycle. */
         Scheduler.execute();
     }
 
@@ -113,17 +103,8 @@ public class subsystemControl {
      * @return Command that runs the launch cycle
      */
     public Command launchCycle() {
-        if (launchCycleCommand == null) {
-            launchCycleCommand = buildLaunchCycle();
-        }
-        return launchCycleCommand;
-    }
 
-    /**
-     * Builds the launch cycle Command. Call launchCycle() instead -- this must only run once per
-     * opmode so that the same Command instance is scheduled, queried and cancelled every time.
-     */
-    private Command buildLaunchCycle() {
+
 
         double launchTime = 4- Math.pow((-(batteryVoltageSensor.getVoltage()-13)/2), 1.8);
         launchTime = 3.5;

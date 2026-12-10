@@ -1,79 +1,52 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
 import static com.pedropathing.api.Paths.line;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import static java.lang.Math.clamp;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+/*
+ * HOW THE PEDRO v3 FOLLOWER WORKS (checked in the Pedro source code):
+ *   follower.follow(path)    -> drive the path. When it gets to the end it automatically HOLDS the end pose.
+ *   follower.hold(pose)      -> stay at / turn to that pose
+ *   follower.manual(powers)  -> joystick driving
+ * Whichever one was called LAST is what the robot does. follower.update() (once per loop) is what actually moves the motors.
+ *
+ * We call these directly instead of using the Ivy Scheduler. The Ivy follow command only calls follower.follow() anyway,
+ * and staying out of the Scheduler means we never need Scheduler.reset() here (reset was also killing the launch cycle).
+ */
 public class autoControl {
-    //targetCell represents the pose of the launcher location for the cell that is decided on based on Alliance (isRedSide) and side (left/right from the driver's perspective)
+    //targetCell represents the pose of the launcher location for the cell that is decided on based on Alliance (isRedSide) and which button was pressed (x = left, b = right)
     Pose targetCell;
 
     //pose of the cell to aim at in aim only mode
     Pose targetCellAim;
 
-    //public so opmodes in other packages (realOpModes) can read the pose for telemetry
-    public Follower follower;
+    Follower follower;
     OpMode clientOpMode;
 
     boolean isRedSide = false;
     boolean tempOverrideLastCycle = false;
-    //boolean inAuto = false;
+    boolean aimOnlyLastCycle = false;
     boolean autoLeft = false;
     boolean autoRight = false;
     Path currentPath = null;
 
-    /* Aim-only heading controller gains. Aim only used to be a line() path from the current pose to
-       the same x/y with a different heading -- a zero-length path, whose tangent is (0,0), so
-       normalizing it hands the follower NaN powers. A plain proportional turn does the same job
-       without the degenerate geometry. */
-    public double aimKp = 1.2;              //power per radian of heading error
-    public double aimMaxPower = 0.6;        //cap so it can't snap around at full power
-    public double aimDeadbandDegrees = 1.5; //stop correcting once it's this close
-
-    /* The follow commands that are currently on the scheduler, held onto so they can be
-       cancelled individually. Do NOT use Scheduler.reset() for this -- the scheduler is global,
-       so resetting it also kills subsystemControl's commands (spinTo, launchCycle), which would
-       leave the launch cycle's setEnd() unrun and the feed locked at launchCycle priority. */
-    Command followCommand = null;
-
     public void initializeAutoControl(OpMode opMode, boolean isRedSide){
-        //this.follower=follower;
         follower = Constants.create(opMode.hardwareMap);
+        //IMPORTANT: this tells the robot it is at the start pose (8, 136, facing 0).
+        //If the robot is NOT really sitting there when init is pressed, every auto align target will be off / in the wrong direction.
         follower.setPose(Constants.RobotConstants.start);
         this.clientOpMode=opMode;
         this.isRedSide = isRedSide;
-
-        /* Pick a default target cell so targetCell/targetCellAim are never null before the driver
-           has chosen a side with x/b. Without this, the first stick input (or right bumper) threw
-           an NPE and killed the opmode. Defaults to whichever cell is on the robot's half of the
-           field: red's left cell is north (y=110), blue's left cell is south (y=32). */
-        selectTargets(isRedSide == (follower.pose().y() > 72));
+        //default to the right cell for our alliance (targetCellAim MUST be set or aim only crashes)
+        targetCell = isRedSide? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueRightCell;
+        targetCellAim = isRedSide? Constants.RobotConstants.redRightCellAim : Constants.RobotConstants.blueRightCellAim;
     }
-
-    /**
-     * Sets both the drive-to pose and the aim-at pose for one launch cell.
-     * @param leftSide true for the alliance's left cell, false for its right cell
-     */
-    private void selectTargets(boolean leftSide) {
-        if (leftSide) {
-            targetCell = isRedSide ? Constants.RobotConstants.redLeftCell : Constants.RobotConstants.blueLeftCell;
-            targetCellAim = isRedSide ? Constants.RobotConstants.redLeftCellAim : Constants.RobotConstants.blueLeftCellAim;
-        } else {
-            targetCell = isRedSide ? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueRightCell;
-            targetCellAim = isRedSide ? Constants.RobotConstants.redRightCellAim : Constants.RobotConstants.blueRightCellAim;
-        }
-    }
-
     public void toggleAuto(boolean leftSide){
         if (leftSide){
             autoLeft = !autoLeft;
@@ -82,104 +55,84 @@ public class autoControl {
             autoRight = !autoRight;
             autoLeft = false;
         }
-        if (autoLeft || autoRight) {
-            selectTargets(autoLeft);
-            /* Don't schedule the path here -- updateAuto() schedules it on the next cycle (and
-               rebuilds it from the pose at that moment). Scheduling here as well used to stack a
-               second follow command on the scheduler every time auto was toggled back on. */
-        } else {
-            //auto was toggled off, so stop following and hand the drivetrain back to the driver
-            cancelFollow();
-        }
-    }
+        if (autoLeft) {
+            targetCell = isRedSide? Constants.RobotConstants.redLeftCell : Constants.RobotConstants.blueLeftCell;
+            targetCellAim = isRedSide? Constants.RobotConstants.redLeftCellAim : Constants.RobotConstants.blueLeftCellAim;
+            updatePath();
 
+        } else if (autoRight) {
+            targetCell = isRedSide? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueRightCell;
+            targetCellAim = isRedSide? Constants.RobotConstants.redRightCellAim : Constants.RobotConstants.blueRightCellAim;
+            updatePath();
+
+        }
+        //when auto is turned off, updateAuto() switches the follower back to manual driving on this same cycle
+    }
     public void updateAuto(boolean tempOverride, boolean aimOnly){
-        /* Must be first, and must run every single cycle. follower.manual(...) and the follow
-           commands only STAGE drive powers -- update() is what reads the localizer and actually
-           writes those powers to the motors. Without it the sticks do nothing and pose() stays
-           frozen at the start pose, which also breaks field-centric drive and all pathing. */
+
         follower.update();
 
         if (aimOnly) {
-            //Aim only: hold position and turn in place until the robot faces the target cell
-            cancelFollow();
-            follower.manual(0, 0, aimTurnPower());
-        } else {
-            if ((autoLeft || autoRight) && !tempOverride) { //in auto and not in temporary driver override
-                if (followCommand == null) { /* either auto was just turned on or the driver just
-                       let go of the sticks, so make sure there are no residual drive powers and
-                       build a fresh path from where the robot actually is now */
-                    follower.manual(0, 0, 0);
-                    updatePath();
-                }
-            } else {
-                //Manual driving (either not in auto or in auto but overridden with joystick input)
-                cancelFollow();
-                DrivePowers powers = ManualDrive.fieldCentric(
-                        -clientOpMode.gamepad1.left_stick_y,
-                        -clientOpMode.gamepad1.left_stick_x,
-                        -clientOpMode.gamepad1.right_stick_x,
-                        follower.pose().heading()
-                );
-                follower.manual(powers);
+            //turn in place to face targetCellAim. Only send this on the FIRST cycle the button is held
+            //(sending it every cycle restarts it every cycle).
+            //Uses hold() instead of a path: a path from a spot to the same spot is a zero length line, and Pedro throws an error (crash) for that.
+            if (!aimOnlyLastCycle) {
+                double aimHeading = Math.atan2(targetCellAim.y()-follower.pose().y(), targetCellAim.x()-follower.pose().x());
+                follower.hold(new Pose(follower.pose().x(), follower.pose().y(), aimHeading));
             }
+
+        } else if ((autoLeft || autoRight) && !tempOverride) { //in auto and not in temporary driver override
+            if (tempOverrideLastCycle || aimOnlyLastCycle) { //driver just let go: start a new path from where the robot is now
+                updatePath();
+            }
+            //otherwise do nothing: the follower keeps following the path (and holds the cell once it gets there)
+
+        } else {
+            //Manual driving (either not in auto or in auto but overridden with joystick input)
+            DrivePowers powers = ManualDrive.fieldCentric(
+                    -clientOpMode.gamepad1.left_stick_y,
+                    -clientOpMode.gamepad1.left_stick_x,
+                    -clientOpMode.gamepad1.right_stick_x,
+                    follower.pose().heading()
+            );
+            follower.manual(powers);
         }
 
-        /* Scheduler.execute() is deliberately NOT called here. The scheduler is global and must be
-           stepped exactly once per loop; subsystemControl.updateAll() owns that call. */
+        //telemetry so you can SEE what auto is doing while testing
+        //(subsystemControl.updateAll() calls telemetry.update(), so these show up on the driver station)
+        clientOpMode.telemetry.addData("Auto", autoLeft ? "LEFT (x / square)" : autoRight ? "RIGHT (b / circle)" : "OFF");
+        clientOpMode.telemetry.addData("Driver override", tempOverride);
+        clientOpMode.telemetry.addData("Follower mode", follower.mode()); //FOLLOW = driving the path, HOLD = holding a spot, MANUAL = joysticks
+        clientOpMode.telemetry.addData("Robot X", follower.pose().x());
+        clientOpMode.telemetry.addData("Robot Y", follower.pose().y());
+        clientOpMode.telemetry.addData("Robot heading (deg)", Math.toDegrees(follower.pose().heading())); //0 to 360, so -90 shows as 270
+        clientOpMode.telemetry.addData("Target", targetCell.x() + ", " + targetCell.y() + ", " + Math.toDegrees(targetCell.heading()));
+        clientOpMode.telemetry.addData("Sticks (LX, LY, RX)", clientOpMode.gamepad1.left_stick_x + ", " + clientOpMode.gamepad1.left_stick_y + ", " + clientOpMode.gamepad1.right_stick_x);
 
-        //This one's obvious (makes sure that tempOverrideLastCycle in the next cycle
-        // is whatever tempOverride is this cycle)
+        //This one's obvious (makes sure that tempOverrideLastCycle / aimOnlyLastCycle in the next cycle
+        // is whatever tempOverride / aimOnly is this cycle)
         tempOverrideLastCycle = tempOverride;
+        aimOnlyLastCycle = aimOnly;
+    }
+    //tells the robot it is at the start pose again (robot must really be in the start corner, facing the start direction)
+    public void resetPose(){
+        follower.setPose(Constants.RobotConstants.start);
+        if (autoLeft || autoRight) {
+            updatePath(); //the old path was planned from the wrong position, so plan it again
+        }
     }
 
-    /**
-     * Builds the path from the robot's current pose to targetCell and schedules it,
-     * replacing any follow command that is already running.
-     */
     public void updatePath(){
-        cancelFollow();
-        /* A line() path whose endpoints are the same point has no tangent, so don't build one if
-           the robot is already sitting on the cell -- it would feed the follower NaN powers. */
-        if (Math.hypot(targetCell.x() - follower.pose().x(), targetCell.y() - follower.pose().y()) < 1.0) {
-            follower.manual(0, 0, 0);
+        //if we are already basically at the cell, just hold it (a path from a spot to the same spot crashes)
+        if (follower.pose().distance(targetCell) < 1) {
+            follower.hold(targetCell);
             return;
         }
         currentPath = line( //sets the current path as current location -> targetCell
                 follower.pose(),
                 targetCell).linear(follower.pose().heading(), targetCell.heading());
-        followCommand = follow(follower, currentPath);
-        Scheduler.schedule(followCommand); /* Schedule the path to the scheduler (Do not do this every cycle
-                only when path has changed due to driver input) */
+        follower.follow(currentPath); //start following it (only do this when the path changes, NOT every cycle)
     }
 
-    /**
-     * Cancels the drive-to-cell follow command if one is running. followCommand is nulled out so
-     * updateAuto() knows it needs to schedule a new one when it next re-enters auto.
-     */
-    private void cancelFollow() {
-        if (followCommand != null) {
-            followCommand.cancel();
-            followCommand = null;
-        }
-    }
 
-    /**
-     * Proportional turn power that points the robot at targetCellAim.
-     * @return turn power in [-aimMaxPower, aimMaxPower], 0 once inside the deadband
-     */
-    private double aimTurnPower() {
-        double targetHeading = Math.atan2(
-                targetCellAim.y() - follower.pose().y(),
-                targetCellAim.x() - follower.pose().x());
-
-        //wrap the error into [-pi, pi] so it always turns the short way round
-        double error = targetHeading - follower.pose().heading();
-        error = Math.atan2(Math.sin(error), Math.cos(error));
-
-        if (Math.abs(error) < Math.toRadians(aimDeadbandDegrees)) {
-            return 0;
-        }
-        return clamp(error * aimKp, -aimMaxPower, aimMaxPower);
-    }
 }
