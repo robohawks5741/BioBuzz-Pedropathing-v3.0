@@ -47,7 +47,7 @@ public class Constants {
         c.xPodOffset.set(-2.2625379487285464);
         c.yPodOffset.set(-0.03949935511341245);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
@@ -81,8 +81,8 @@ public class Constants {
     public static class RobotConstants {
         public static int selectedPath = 0;
 
-        public static double launchRPM = 2025;
-        public static double idlePower = 0.5;
+        public static double launchRPM = 2010;
+        public static double idlePower = 0.45;
 
         public static double intakeTPR = 145.1;
         public static double launchTPR = 28;
@@ -94,11 +94,16 @@ public class Constants {
         public static Pose blueRightCellAim = poseFactory.of(86, 96, 0);
         public static Pose blueLeftCellAim = poseFactory.of(86, 46, 0);
 
-        public static Pose start = poseFactory.of(8, 136, 0);
-        public static Pose redLeftCell = poseFactory.of(58, 110, -90);
-        public static Pose redRightCell = poseFactory.of(58, 32, 90);
-        public static Pose blueRightCell = poseFactory.of(86, 110, -90);
-        public static Pose blueLeftCell = poseFactory.of(86, 32, 90);
+
+
+        public static Pose redStart = poseFactory.of(8, 136, 0);
+        public static Pose blueStart = poseFactory.of(136,8,180);
+        public static Pose updatedRedStart = poseFactory.of(9, 132.5, 0);
+        public static Pose updatedBlueStart = poseFactory.of(132,8.5,180);
+        public static Pose redLeftCell = poseFactory.of(65, 130, -90);
+        public static Pose redRightCell = poseFactory.of(65, 12, 90);
+        public static Pose blueRightCell = poseFactory.of(79, 130, -90);
+        public static Pose blueLeftCell = poseFactory.of(79, 12, 90);
 
     }
 

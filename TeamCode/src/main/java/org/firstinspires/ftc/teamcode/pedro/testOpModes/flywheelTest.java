@@ -60,9 +60,9 @@ public class flywheelTest extends LinearOpMode {
             }
 
             if (gamepad2.dpadLeftWasPressed()){
-                launchRPM -= 25;
+                launchRPM -= 5;
             } else if (gamepad2.dpadRightWasPressed()){
-                launchRPM += 25;
+                launchRPM += 5;
             }
 
             if (gamepad2.leftBumperWasPressed()) {

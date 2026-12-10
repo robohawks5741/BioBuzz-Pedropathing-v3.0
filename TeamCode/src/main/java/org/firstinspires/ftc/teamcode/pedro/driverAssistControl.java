@@ -12,7 +12,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-public class autoControl {
+public class driverAssistControl {
     //targetCell represents the pose of the launcher location for the cell that is decided on based on Alliance (isRedSide) and location (y > 72, aka North vs South)
     Pose targetCell;
 
@@ -34,6 +34,10 @@ public class autoControl {
 
     Command followCommand;
 
+    public void clearAuto(){
+        autoLeft = false;
+        autoRight = false;
+    }
     public Follower getFollower() {
         return follower;
     }
@@ -58,7 +62,7 @@ public class autoControl {
     public void initializeAutoControl(OpMode opMode, boolean isRedSide){
         //this.follower=follower;
         follower = Constants.create(opMode.hardwareMap);
-        follower.setPose(Constants.RobotConstants.start);
+        follower.setPose(isRedSide? Constants.RobotConstants.updatedRedStart : Constants.RobotConstants.updatedBlueStart);
         targetCell = Constants.RobotConstants.redRightCell;
         this.clientOpMode=opMode;
         this.isRedSide = isRedSide;
@@ -111,6 +115,10 @@ public class autoControl {
                 updateFollowCommand();
                 Scheduler.schedule(followCommand);
             }
+            if (Math.abs(Math.hypot(follower.pose().x() - targetCell.x(), follower.pose().y() - targetCell.y()))<1.0){
+                clearFollow();
+                clearAuto();
+            }
             //Scheduler.execute(); //execute the scheduler--in this case, the follow command
 
             //if in aim only mode, path is just turning to aim
@@ -125,13 +133,26 @@ public class autoControl {
         } else {
             clearFollow();
             //Manual driving (either not in auto or in auto but overridden with joystick input)
-            DrivePowers powers = ManualDrive.fieldCentric(
-                    -clientOpMode.gamepad1.left_stick_y,
-                    -clientOpMode.gamepad1.left_stick_x,
-                    -clientOpMode.gamepad1.right_stick_x,
-                    follower.pose().heading()
-            );
-            follower.manual(powers);
+            DrivePowers powers;
+            if (isRedSide){
+                powers = ManualDrive.fieldCentric(
+                        -clientOpMode.gamepad1.left_stick_y,
+                        -clientOpMode.gamepad1.left_stick_x,
+                        -clientOpMode.gamepad1.right_stick_x,
+                        follower.pose().heading()
+                );
+            } else {
+               powers = ManualDrive.fieldCentric(
+                        clientOpMode.gamepad1.left_stick_y,
+                        clientOpMode.gamepad1.left_stick_x,
+                        -clientOpMode.gamepad1.right_stick_x,
+                        follower.pose().heading()
+                );
+            }
+
+            ManualDrive.driveOrHold(follower, powers);
+           // follower.manual(powers);
+            follower.update();
         }
 
         //This one's obvious (makes sure that tempOverrideLastCycle in the next cycle

@@ -11,13 +11,13 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.pedro.autoControl;
+import org.firstinspires.ftc.teamcode.pedro.driverAssistControl;
 import org.firstinspires.ftc.teamcode.pedro.subsystemControl;
-@TeleOp(name = "TeleRed")
+@TeleOp(name = "#TeleRed")
 public class TeleRed extends LinearOpMode {
     boolean isRedSide = true; // true if red side, false if blue side
     Follower follower;
-    autoControl autoController = new autoControl();
+    driverAssistControl autoController = new driverAssistControl();
     subsystemControl subsystemController = new subsystemControl();
     boolean tempOverride = false;
     boolean aimOnly = false;
@@ -72,6 +72,9 @@ public class TeleRed extends LinearOpMode {
                 } else {
                     launchCycle = subsystemController.launchCycle();
                     launchCycle.schedule();
+                    autoController.clearFollow();
+                    autoController.clearAuto();
+
                 }
             }
 

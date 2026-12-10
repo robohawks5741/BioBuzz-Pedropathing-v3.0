@@ -23,9 +23,9 @@ public class AutoAlignTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        //create the follower and set the start pose
+        //create the follower and set the redStart pose
         follower = Constants.create(hardwareMap);
-        follower.setPose(Constants.RobotConstants.start);
+        follower.setPose(Constants.RobotConstants.redStart);
         VoltageSensor batteryVoltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         //targetCell represents the pose of the launcher location for the cell that is decided on based on Alliance (isRedSide) and location (y > 72, aka North vs South)

@@ -64,6 +64,8 @@ public class subsystemControl {
         launchMotor2 = opMode.hardwareMap.get(DcMotorEx.class, "testMotor");
         launchMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         launchMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
+        launchMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        launchMotor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
 
         //feed motor
@@ -140,10 +142,11 @@ public class subsystemControl {
                 })
                 //Every cycle that it's running, spin to 3000 rpm and submit feed request to feed if up to speed
                 .setExecute(() -> {
-                    double motorRPM = launchMotor.getVelocity()*(60.0/28.0);
+
+                    double motorRPM = launchMotor2.getVelocity()*(60.0/28.0);
                     cycleStarted = true;
                     submitSubSysRequest(launchRPM, feedPriorities.launchCycle, 1);
-                    if (targetRPM - motorRPM < 75 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
+                    if (targetRPM - motorRPM < 50 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
                         //submitSubSysRequest(1, feedPriorities.launchCycle, 0);
                         /*if (elapsedTime.time(TimeUnit.SECONDS) < 0.75) {
                             submitSubSysRequest(1,feedPriorities.launchCycle,0);
@@ -186,7 +189,13 @@ public class subsystemControl {
      * If within tolerance, medium power to keep it that speed
      */
     public Command spinTo = instant(()-> {
-        double motorRPM = launchMotor.getVelocity()*(60.0/28.0);
+        double motorRPM = 0;
+        if (launchMotor.getVelocity() == 0){
+            motorRPM = launchMotor2.getVelocity()*(60.0/28.0);
+        } else if (launchMotor2.getVelocity() == 0){
+            motorRPM = launchMotor.getVelocity()*(60.0/28.0);
+        }
+
         if (targetRPM +overspeedTolerance < motorRPM || targetRPM == 0){
             launchMotor.setPower(0);
         } else if (targetRPM > motorRPM+50 && motorRPM >= 0) {
