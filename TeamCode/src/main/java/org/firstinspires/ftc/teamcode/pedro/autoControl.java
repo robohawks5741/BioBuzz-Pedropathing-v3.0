@@ -6,6 +6,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
@@ -23,12 +24,33 @@ public class autoControl {
 
     boolean isRedSide = false;
     boolean tempOverrideLastCycle = false;
+    boolean aimOnlyLastCycle =false;
     //boolean inAuto = false;
     boolean autoLeft = false;
     boolean autoRight = false;
     boolean tempOverride = false;
     Path currentPath = null;
     Path aimOnlyPath = null;
+
+    Command followCommand;
+
+    public boolean getAutoLeft(){
+        return autoLeft;
+    }
+    public boolean getAutoRight(){
+        return autoRight;
+    }
+    public boolean getTempOverride(){
+        return tempOverride;
+    }
+
+    public Pose getTargetCell() {
+        return targetCell;
+    }
+
+    public Pose getTargetCellAim() {
+        return targetCellAim;
+    }
 
     public void initializeAutoControl(OpMode opMode, boolean isRedSide){
         //this.follower=follower;
@@ -38,7 +60,16 @@ public class autoControl {
         this.clientOpMode=opMode;
         this.isRedSide = isRedSide;
     }
+
+    /**
+     * Toggles auto alignment on or off, along with which side (left or right)
+     *
+     * @param leftSide true if left side, false if right side. Toggling one turns off the other.
+     */
     public void toggleAuto(boolean leftSide){
+        clearFollow(); //clear any previous follow command
+
+        //Toggles auto on commanded side and turns off auto on the other side no matter what
         if (leftSide){
             autoLeft = !autoLeft;
             autoRight = false;
@@ -48,35 +79,43 @@ public class autoControl {
         }
         if (autoLeft) {
             targetCell = isRedSide? Constants.RobotConstants.redLeftCell : Constants.RobotConstants.blueLeftCell;
+            targetCellAim = isRedSide? Constants.RobotConstants.redLeftCellAim : Constants.RobotConstants.blueLeftCellAim;
             updatePath();
 
         } else if (autoRight) {
             targetCell = isRedSide? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueRightCell;
+            targetCellAim = isRedSide? Constants.RobotConstants.redRightCellAim : Constants.RobotConstants.blueRightCellAim;
             updatePath();
 
         }
 
-        if (!(autoLeft || autoRight)){
-            Scheduler.reset();
-        }
+
     }
     public void updateAuto(boolean tempOverride, boolean aimOnly){
 
         follower.update();
         //if in tempOverride, update the path to be from the new current position to targetCell, else do not change the path
-        currentPath = tempOverride ? line(follower.pose(), targetCell).linear(follower.pose().heading(), targetCell.heading()) : currentPath;
+        currentPath = tempOverride||aimOnly ? line(follower.pose(), targetCell).linear(follower.pose().heading(), targetCell.heading()) : currentPath;
 
         if ((autoLeft || autoRight) && !tempOverride) { //in auto and not in temporary driver override
             if (tempOverrideLastCycle) { //make sure there are no residual drive powers and scheduler is reset and updated with the current follow command
 
                 follower.manual(0, 0, 0);
-                Scheduler.reset();
-                Scheduler.schedule(follow(follower, currentPath));
+                clearFollow();
+                Scheduler.schedule(followCommand);
             }
-            Scheduler.execute(); //execute the scheduler--in this case, the follow command
+            //Scheduler.execute(); //execute the scheduler--in this case, the follow command
 
+            //if in aim only mode, path is just turning to aim
+            if (aimOnly && !aimOnlyLastCycle) {
+                currentPath = line(follower.pose(), new Pose(follower.pose().x(), follower.pose().y(), Math.atan2(targetCellAim.y()-follower.pose().y(), targetCellAim.x()-follower.pose().x())));
+                follower.manual(0, 0, 0);
+                clearFollow();
+                Scheduler.schedule(followCommand);
+            }
 
         } else {
+            clearFollow();
             //Manual driving (either not in auto or in auto but overridden with joystick input)
             DrivePowers powers = ManualDrive.fieldCentric(
                     -clientOpMode.gamepad1.left_stick_y,
@@ -86,23 +125,32 @@ public class autoControl {
             );
             follower.manual(powers);
         }
-        if (aimOnly) {
-            aimOnlyPath = line(follower.pose(), new Pose(follower.pose().x(), follower.pose().y(), Math.atan2(targetCellAim.y()-follower.pose().y(), targetCellAim.x()-follower.pose().x())));
-            follower.manual(0, 0, 0);
-            Scheduler.reset();
-            Scheduler.schedule(follow(follower, aimOnlyPath));
-        }
+
         //This one's obvious (makes sure that tempOverrideLastCycle in the next cycle
         // is whatever tempOverride is this cycle)
         tempOverrideLastCycle = tempOverride;
+        aimOnlyLastCycle=aimOnly;
     }
     public void updatePath(){
-        Scheduler.reset();
         currentPath = line( //sets the current path as current location -> targetCell
                 follower.pose(),
                 targetCell).linear(follower.pose().heading(), targetCell.heading());
-        Scheduler.schedule(follow(follower, currentPath)); /* Schedule the path to the scheduler (Do not do this every cycle
+        updateFollowCommand();
+       /*Scheduler.schedule(follow(follower, currentPath)); /* Schedule the path to the scheduler (Do not do this every cycle
                 only when path has changed due to driver input) */
+    }
+
+    public void updateFollowCommand(){
+        followCommand = follow(follower, currentPath);
+    }
+
+
+
+    public void clearFollow(){
+        if (followCommand != null) {
+            followCommand.cancel();
+            followCommand = null;
+        }
     }
 
 

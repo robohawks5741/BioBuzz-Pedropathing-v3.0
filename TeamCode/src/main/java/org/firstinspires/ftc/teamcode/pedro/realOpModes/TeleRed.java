@@ -5,6 +5,8 @@ import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.laun
 import static java.lang.Math.clamp;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -19,6 +21,7 @@ public class TeleRed extends LinearOpMode {
     subsystemControl subsystemController = new subsystemControl();
     boolean tempOverride = false;
     boolean aimOnly = false;
+    Command launchCycle = null;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -27,6 +30,7 @@ public class TeleRed extends LinearOpMode {
 
         subsystemController.initializeSubsystems(this);
         waitForStart();
+        Scheduler.reset();
         while (opModeIsActive()) {
             //manual launcher control
             if (gamepad1.y) {
@@ -46,7 +50,7 @@ public class TeleRed extends LinearOpMode {
             //tempOverride is used when the driver overrides the auto pathing while in auto mode temporarily
             tempOverride = (gamepad1.left_stick_x != 0 || gamepad1.left_stick_y != 0 || gamepad1.right_stick_x != 0 || gamepad1.right_bumper);
 
-            aimOnly = gamepad1.right_bumper;
+            aimOnly = gamepad1.dpad_down;
             autoController.updateAuto(tempOverride, aimOnly);
 
             //manual launcher door control
@@ -62,14 +66,32 @@ public class TeleRed extends LinearOpMode {
 
             //toggles launch cycle
             if (gamepad1.aWasPressed()) {
-                if (!subsystemController.launchCycle().isScheduled()) {
-                    subsystemController.launchCycle().schedule();
+                if (launchCycle != null && launchCycle.isScheduled()) {
+                    launchCycle.cancel();
                 } else {
-                    subsystemController.launchCycle().cancel();
+                    launchCycle = subsystemController.launchCycle();
+                    launchCycle.schedule();
                 }
             }
 
             subsystemController.updateAll();
+
+            telemetry.addData("tempOverride", tempOverride);
+            telemetry.addData("auto l/r", autoController.getAutoLeft() + " " + autoController.getAutoRight());
+            telemetry.addData("aimOnly", aimOnly);
+            telemetry.addData("Pose", follower.pose());
+            telemetry.addData("Target Pose", autoController.getTargetCell());
+            telemetry.addData("Powers (1)", subsystemController.launchMotor.getPower());
+            telemetry.addData("Powers (2)", subsystemController.launchMotor2.getPower());
+            telemetry.addData("Target RPM", subsystemController.targetRPM);
+            telemetry.addData("launcher #1 RPM", subsystemController.launchMotor.getVelocity()*(60.0/28.0));
+            telemetry.addData("launcher #2 RPM", subsystemController.launchMotor2.getVelocity()*(60.0/28.0));
+            telemetry.addData("launchCycle.isScheduled", subsystemController.launchCycle().isScheduled());
+            telemetry.addData("launchDoorPosition", subsystemController.launchDoor.getPosition());
+            telemetry.addData("intakePower", subsystemController.intakepow);
+            telemetry.addData("feedRPM", subsystemController.feed.getVelocity() * (60.0 / Constants.RobotConstants.intakeTPR));
+            telemetry.addData("pauseFeed", subsystemController.pauseFeed);
+            telemetry.addData("cycleStarted", subsystemController.cycleStarted);
         }
 
 
