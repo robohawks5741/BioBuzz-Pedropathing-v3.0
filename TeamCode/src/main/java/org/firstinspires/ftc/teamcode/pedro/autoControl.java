@@ -98,12 +98,13 @@ public class autoControl {
     }
     public void updateAuto(boolean tempOverride, boolean aimOnly){
 
+
         follower.update();
         //if in tempOverride, update the path to be from the new current position to targetCell, else do not change the path
         currentPath = tempOverride||aimOnly ? line(follower.pose(), targetCell).linear(follower.pose().heading(), targetCell.heading()) : currentPath;
 
         if ((autoLeft || autoRight) && !tempOverride) { //in auto and not in temporary driver override
-            if (tempOverrideLastCycle) { //make sure there are no residual drive powers and scheduler is reset and updated with the current follow command
+            if (tempOverrideLastCycle ) { //make sure there are no residual drive powers and scheduler is reset and updated with the current follow command
 
                 follower.manual(0, 0, 0);
                 clearFollow();

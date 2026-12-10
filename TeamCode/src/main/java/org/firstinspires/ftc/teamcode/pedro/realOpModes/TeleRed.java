@@ -48,9 +48,10 @@ public class TeleRed extends LinearOpMode {
 
             //tempOverride is true if there is any input on any of the sticks
             //tempOverride is used when the driver overrides the auto pathing while in auto mode temporarily
-            tempOverride = (Math.abs(gamepad1.left_stick_x) > 0.1 || Math.abs(gamepad1.left_stick_y) > 0.1 || Math.abs(gamepad1.right_stick_x) > 0.1 || gamepad1.right_bumper);
+            tempOverride = (Math.abs(gamepad1.left_stick_x) > 0.1 || Math.abs(gamepad1.left_stick_y) > 0.1 || Math.abs(gamepad1.right_stick_x) > 0.1);
 
             aimOnly = gamepad1.dpad_down;
+            aimOnly = false;
             autoController.updateAuto(tempOverride, aimOnly);
 
             //manual launcher door control
