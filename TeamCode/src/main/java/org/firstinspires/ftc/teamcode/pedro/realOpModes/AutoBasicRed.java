@@ -50,6 +50,14 @@ public class AutoBasicRed extends LinearOpMode {
         Command runIntake = instant(() -> {
             subsystemController.submitSubSysRequest(1,Constants.feedPriorities.driver, 0);
         });
+        Command updateTeleStart = instant(() -> {
+                    if (isRedSide) {
+                        Constants.RobotConstants.updatedRedStart = follower.pose();
+                    } else {
+                        Constants.RobotConstants.updatedBlueStart = follower.pose();
+                    }
+                }
+        );
         Command leg1 =
                 follow(follower,
                         line(autoConstants.auto1Start, isRedSide? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueRightCell)
@@ -58,8 +66,8 @@ public class AutoBasicRed extends LinearOpMode {
         Command auto = sequential(
                 leg1,
                 subsystemController.launchCycle(),
-                follow(follower, curve(isRedSide? redRightCell: blueRightCell, autoConstants.path2Control1, autoConstants.path2Control2, autoConstants.path2).linear(autoConstants.start, autoConstants.path2))
-
+                follow(follower, curve(isRedSide? redRightCell: blueRightCell, autoConstants.path2Control1, autoConstants.path2Control2, autoConstants.path2).linear(autoConstants.start, autoConstants.path2)),
+                updateTeleStart
         );
         Scheduler.schedule(auto);
 
