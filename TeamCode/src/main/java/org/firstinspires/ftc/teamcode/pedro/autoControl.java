@@ -34,6 +34,9 @@ public class autoControl {
 
     Command followCommand;
 
+    public Follower getFollower() {
+        return follower;
+    }
     public boolean getAutoLeft(){
         return autoLeft;
     }
@@ -81,11 +84,13 @@ public class autoControl {
             targetCell = isRedSide? Constants.RobotConstants.redLeftCell : Constants.RobotConstants.blueLeftCell;
             targetCellAim = isRedSide? Constants.RobotConstants.redLeftCellAim : Constants.RobotConstants.blueLeftCellAim;
             updatePath();
+            Scheduler.schedule(followCommand);
 
         } else if (autoRight) {
             targetCell = isRedSide? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueRightCell;
             targetCellAim = isRedSide? Constants.RobotConstants.redRightCellAim : Constants.RobotConstants.blueRightCellAim;
             updatePath();
+            Scheduler.schedule(followCommand);
 
         }
 
@@ -102,6 +107,7 @@ public class autoControl {
 
                 follower.manual(0, 0, 0);
                 clearFollow();
+                updateFollowCommand();
                 Scheduler.schedule(followCommand);
             }
             //Scheduler.execute(); //execute the scheduler--in this case, the follow command
@@ -111,6 +117,7 @@ public class autoControl {
                 currentPath = line(follower.pose(), new Pose(follower.pose().x(), follower.pose().y(), Math.atan2(targetCellAim.y()-follower.pose().y(), targetCellAim.x()-follower.pose().x())));
                 follower.manual(0, 0, 0);
                 clearFollow();
+                updateFollowCommand();
                 Scheduler.schedule(followCommand);
             }
 

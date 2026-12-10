@@ -48,7 +48,7 @@ public class TeleRed extends LinearOpMode {
 
             //tempOverride is true if there is any input on any of the sticks
             //tempOverride is used when the driver overrides the auto pathing while in auto mode temporarily
-            tempOverride = (gamepad1.left_stick_x != 0 || gamepad1.left_stick_y != 0 || gamepad1.right_stick_x != 0 || gamepad1.right_bumper);
+            tempOverride = (Math.abs(gamepad1.left_stick_x) > 0.1 || Math.abs(gamepad1.left_stick_y) > 0.1 || Math.abs(gamepad1.right_stick_x) > 0.1 || gamepad1.right_bumper);
 
             aimOnly = gamepad1.dpad_down;
             autoController.updateAuto(tempOverride, aimOnly);
@@ -79,7 +79,7 @@ public class TeleRed extends LinearOpMode {
             telemetry.addData("tempOverride", tempOverride);
             telemetry.addData("auto l/r", autoController.getAutoLeft() + " " + autoController.getAutoRight());
             telemetry.addData("aimOnly", aimOnly);
-            telemetry.addData("Pose", follower.pose());
+            telemetry.addData("Pose", autoController.getFollower().pose());
             telemetry.addData("Target Pose", autoController.getTargetCell());
             telemetry.addData("Powers (1)", subsystemController.launchMotor.getPower());
             telemetry.addData("Powers (2)", subsystemController.launchMotor2.getPower());
