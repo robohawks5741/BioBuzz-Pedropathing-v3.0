@@ -194,6 +194,8 @@ public class subsystemControl {
             motorRPM = launchMotor2.getVelocity()*(60.0/28.0);
         } else if (launchMotor2.getVelocity() == 0){
             motorRPM = launchMotor.getVelocity()*(60.0/28.0);
+        } else if (launchMotor.getVelocity() != 0 && launchMotor2.getVelocity() != 0){
+            motorRPM = (launchMotor.getVelocity()+launchMotor2.getVelocity())/2*(60.0/28.0);
         }
 
         if (targetRPM +overspeedTolerance < motorRPM || targetRPM == 0){

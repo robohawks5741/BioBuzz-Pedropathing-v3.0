@@ -100,9 +100,9 @@ public class Constants {
         public static Pose blueStart = poseFactory.of(136,8,180);
         public static Pose updatedRedStart = poseFactory.of(9, 132.5, 0);
         public static Pose updatedBlueStart = poseFactory.of(132,8.5,180);
-        public static Pose redLeftCell = poseFactory.of(65, 130, -90);
+        public static Pose redLeftCell = poseFactory.of(65, 128, -90);
         public static Pose redRightCell = poseFactory.of(65, 12, 90);
-        public static Pose blueRightCell = poseFactory.of(79, 130, -90);
+        public static Pose blueRightCell = poseFactory.of(79, 128, -90);
         public static Pose blueLeftCell = poseFactory.of(79, 12, 90);
 
     }

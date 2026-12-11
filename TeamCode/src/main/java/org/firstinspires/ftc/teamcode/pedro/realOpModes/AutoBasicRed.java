@@ -66,13 +66,14 @@ public class AutoBasicRed extends LinearOpMode {
         Command auto = sequential(
                 leg1,
                 subsystemController.launchCycle(),
-                follow(follower, curve(isRedSide? redRightCell: blueRightCell, autoConstants.path2Control1, autoConstants.path2Control2, autoConstants.path2).linear(autoConstants.start, autoConstants.path2)),
+                follow(follower, curve(isRedSide? redRightCell: blueRightCell, autoConstants.path2Control1, autoConstants.path2Control2, autoConstants.path2).linear(autoConstants.auto1Start, autoConstants.path2)),
                 updateTeleStart
         );
         Scheduler.schedule(auto);
 
         while (opModeIsActive()) {
-            Scheduler.execute();
+            follower.update();
+            subsystemController.updateAll();
         }
     }
 }
