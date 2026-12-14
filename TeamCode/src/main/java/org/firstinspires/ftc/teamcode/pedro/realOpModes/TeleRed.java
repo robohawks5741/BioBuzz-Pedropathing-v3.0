@@ -7,10 +7,12 @@ import static java.lang.Math.clamp;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.autoConstants;
 import org.firstinspires.ftc.teamcode.pedro.driverAssistControl;
 import org.firstinspires.ftc.teamcode.pedro.subsystemControl;
 @TeleOp(name = "#TeleRed")
@@ -19,16 +21,21 @@ public class TeleRed extends LinearOpMode {
     Follower follower;
     driverAssistControl autoController = new driverAssistControl();
     subsystemControl subsystemController = new subsystemControl();
+    autoConstants autoConstants = new autoConstants();
+
     boolean tempOverride = false;
     boolean aimOnly = false;
     Command launchCycle = null;
 
     @Override
     public void runOpMode() throws InterruptedException {
-
+        autoConstants.setAutoSide(isRedSide);
         autoController.initializeAutoControl(this,isRedSide);
 
         subsystemController.initializeSubsystems(this);
+        telemetry.setMsTransmissionInterval(100);
+        telemetry.addLine("<font color='#00FF00'><b>INTITIALIZED</b></font>");
+        telemetry.update();
         waitForStart();
         Scheduler.reset();
         while (opModeIsActive()) {
@@ -76,6 +83,17 @@ public class TeleRed extends LinearOpMode {
                     autoController.clearAuto();
 
                 }
+            }
+            if(gamepad1.shareWasPressed()){
+                Pose resetPose = isRedSide? Constants.RobotConstants.resetRed : Constants.RobotConstants.resetBlue;
+                double resetHeading = 0;
+                if (Math.abs(autoController.getFollower().pose().heading() - 180) < 30) {
+                    resetHeading = 180;
+                } else if (autoController.getFollower().pose().heading() < 30 || autoController.getFollower().pose().heading() > 330) {
+                    resetHeading = 360 - autoController.getFollower().pose().heading();
+                }
+                resetPose = new Pose(autoController.getFollower().pose().x(),autoController.getFollower().pose().y(), resetHeading);
+                autoController.getFollower().setPose(resetPose);
             }
 
             subsystemController.updateAll();

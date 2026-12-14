@@ -36,6 +36,9 @@ public class AutoBasicRed extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         follower = Constants.create(hardwareMap);
+        telemetry.setMsTransmissionInterval(100);
+        telemetry.addData("Status", "Initialized");
+        telemetry.update();
         waitForStart();
         autoConstants.setAutoSide(isRedSide);
 
@@ -66,7 +69,8 @@ public class AutoBasicRed extends LinearOpMode {
         Command auto = sequential(
                 leg1,
                 subsystemController.launchCycle(),
-                follow(follower, curve(isRedSide? redRightCell: blueRightCell, autoConstants.path2Control1, autoConstants.path2Control2, autoConstants.path2).linear(autoConstants.auto1Start, autoConstants.path2)),
+                parallel(follow(follower, curve(isRedSide? redRightCell: blueRightCell, autoConstants.path2Control1, autoConstants.path2Control2, autoConstants.path2).linear(autoConstants.auto1Start, autoConstants.path2)),
+                        runIntake, updateTeleStart),
                 updateTeleStart
         );
         Scheduler.schedule(auto);

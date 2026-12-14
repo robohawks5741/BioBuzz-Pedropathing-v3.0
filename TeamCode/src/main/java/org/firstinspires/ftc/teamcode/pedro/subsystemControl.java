@@ -23,7 +23,7 @@ public class subsystemControl {
     public double intakepow = 0.85;
     public Servo launchDoor;
     public double targetRPM;
-    double overspeedTolerance = 50;
+    double overspeedTolerance = 20;
     public boolean cycleStarted = false;
     public boolean pauseFeed = true;
     public ElapsedTime elapsedTime = new ElapsedTime(ElapsedTime.Resolution.SECONDS);
@@ -207,6 +207,7 @@ public class subsystemControl {
         }else {
             launchMotor.setPower(0);
         }
+
         launchMotor2.setPower(launchMotor.getPower());
     });
 

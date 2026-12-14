@@ -115,7 +115,7 @@ public class driverAssistControl {
                 updateFollowCommand();
                 Scheduler.schedule(followCommand);
             }
-            if (Math.abs(Math.hypot(follower.pose().x() - targetCell.x(), follower.pose().y() - targetCell.y()))<1.0){
+            if (Math.abs(Math.hypot(follower.pose().x() - targetCell.x(), follower.pose().y() - targetCell.y()))<1.5){
                 clearFollow();
                 clearAuto();
             }

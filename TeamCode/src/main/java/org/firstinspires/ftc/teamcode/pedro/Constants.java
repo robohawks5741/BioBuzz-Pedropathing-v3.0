@@ -81,8 +81,8 @@ public class Constants {
     public static class RobotConstants {
         public static int selectedPath = 0;
 
-        public static double launchRPM = 2010;
-        public static double idlePower = 0.45;
+        public static double launchRPM = 1935;
+        public static double idlePower = 0.47;
 
         public static double intakeTPR = 145.1;
         public static double launchTPR = 28;
@@ -96,14 +96,16 @@ public class Constants {
 
 
 
-        public static Pose redStart = poseFactory.of(8, 136, 0);
-        public static Pose blueStart = poseFactory.of(136,8,180);
+        public static Pose redStart = poseFactory.of(10.5, 133.25, 0);
+        public static Pose blueStart = poseFactory.of(131,9,180);
         public static Pose updatedRedStart = poseFactory.of(9, 132.5, 0);
         public static Pose updatedBlueStart = poseFactory.of(132,8.5,180);
-        public static Pose redLeftCell = poseFactory.of(65, 128, -90);
-        public static Pose redRightCell = poseFactory.of(65, 12, 90);
-        public static Pose blueRightCell = poseFactory.of(79, 128, -90);
-        public static Pose blueLeftCell = poseFactory.of(79, 12, 90);
+        public static Pose redLeftCell = poseFactory.of(68, 125, -90);
+        public static Pose redRightCell = poseFactory.of(66, 13, 90);
+        public static Pose blueRightCell = poseFactory.of(76, 126, -90);
+        public static Pose blueLeftCell = poseFactory.of(76, 18, 90);
+        public static Pose resetRed = poseFactory.of(25, 132, 180);
+        public static Pose resetBlue = poseFactory.of(114.5, 9, 0);
 
     }
 

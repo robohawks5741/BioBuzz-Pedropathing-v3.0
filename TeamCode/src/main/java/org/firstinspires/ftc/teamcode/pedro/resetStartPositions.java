@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class resetStartPositions extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
+        waitForStart();
         Constants.RobotConstants.updatedRedStart = Constants.RobotConstants.redStart;
         Constants.RobotConstants.updatedBlueStart = Constants.RobotConstants.blueStart;
     }
