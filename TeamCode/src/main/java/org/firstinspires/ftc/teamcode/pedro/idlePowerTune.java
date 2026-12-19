@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.launchRPM;
+
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -30,6 +32,16 @@ public class idlePowerTune extends LinearOpMode {
         trackerTime.reset();
         elapsedTime.reset();
         while (opModeIsActive()) {
+            //manual launcher control
+            if (gamepad1.y){
+                subsystemController.submitSubSysRequest(launchRPM,Constants.feedPriorities.driver,1);
+            } else  {
+                subsystemController.submitSubSysRequest(0,Constants.feedPriorities.driver,1);
+                // spinTo = launchControl.spinTo(0, launcher, 200);
+
+                //spinTo.execute();
+            }
+
             if(subsystemController.launchMotor2.getPower()==Constants.RobotConstants.idlePower && elapsedTime.time() > 100) {
                 upToSpeed = true;
             }
@@ -63,6 +75,7 @@ public class idlePowerTune extends LinearOpMode {
             }
 
             telemetry.addData("averageGap", averageGap);
+            telemetry.addData("Change of Averages", averageGap - oldAverageGap);
             telemetry.addData("Powers (1)", subsystemController.launchMotor.getPower());
             telemetry.addData("Powers (2)", subsystemController.launchMotor2.getPower());
             telemetry.addData("Target RPM", subsystemController.targetRPM);
@@ -70,6 +83,8 @@ public class idlePowerTune extends LinearOpMode {
             telemetry.addData("launcher #2 RPM", subsystemController.launchMotor2.getVelocity()*(60.0/28.0));
             telemetry.addData("idlePower", Constants.RobotConstants.idlePower);
             telemetry.update();
+
+            subsystemController.updateAll();
         }
     }
 }

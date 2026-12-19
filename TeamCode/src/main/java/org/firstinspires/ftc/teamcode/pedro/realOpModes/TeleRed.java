@@ -96,6 +96,24 @@ public class TeleRed extends LinearOpMode {
                 autoController.getFollower().setPose(resetPose);
             }
 
+            if (gamepad2.dpadUpWasPressed()){
+                Constants.RobotConstants.idlePower += 0.005;
+            } else if (gamepad2.dpadDownWasPressed()){
+                Constants.RobotConstants.idlePower -= 0.005;
+            }
+
+            if (gamepad2.dpadLeftWasPressed()){
+                launchRPM -= 5;
+            } else if (gamepad2.dpadRightWasPressed()){
+                launchRPM += 5;
+            }
+
+            if (gamepad2.leftBumperWasPressed()) {
+                subsystemController.intakepow -= 0.025;
+            } else if (gamepad2.rightBumperWasPressed()) {
+                subsystemController.intakepow += 0.025;
+            }
+
             subsystemController.updateAll();
 
             telemetry.addData("tempOverride", tempOverride);

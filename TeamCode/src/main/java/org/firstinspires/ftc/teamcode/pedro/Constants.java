@@ -81,8 +81,8 @@ public class Constants {
     public static class RobotConstants {
         public static int selectedPath = 0;
 
-        public static double launchRPM = 1935;
-        public static double idlePower = 0.47;
+        public static double launchRPM = 1915;
+        public static double idlePower = 0.625;
 
         public static double intakeTPR = 145.1;
         public static double launchTPR = 28;

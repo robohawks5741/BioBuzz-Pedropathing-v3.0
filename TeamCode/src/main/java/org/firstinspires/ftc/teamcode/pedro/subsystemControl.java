@@ -20,7 +20,7 @@ public class subsystemControl {
     public DcMotorEx launchMotor;
     public DcMotorEx launchMotor2;
     public DcMotorEx feed;
-    public double intakepow = 0.85;
+    public double intakepow = 0.775;
     public Servo launchDoor;
     public double targetRPM;
     double overspeedTolerance = 20;
