@@ -81,8 +81,7 @@ public class Constants {
     public static class RobotConstants {
         public static int selectedPath = 0;
 
-
-        public static double AALaunchRPM = 1915;//rpm for auto align spot
+        public static double AALaunchRPM = 1915;
         public static double idlePower = 0.625;
         public static double intakepow = 0.775;
 

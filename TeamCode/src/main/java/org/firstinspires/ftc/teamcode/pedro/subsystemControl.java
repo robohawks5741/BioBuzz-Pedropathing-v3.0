@@ -30,7 +30,7 @@ public class subsystemControl {
     public boolean pauseFeed = true;
     public ElapsedTime elapsedTime = new ElapsedTime(ElapsedTime.Resolution.SECONDS);
     public VoltageSensor batteryVoltageSensor;
-    public double launchRPM = Constants.RobotConstants.launchRPM;
+    public double launchRPM = Constants.RobotConstants.AALaunchRPM;
     OpMode runningOpMode;
     public double launchDoorClosed = 0.27;
     public double launchDoorOpen = 0.19;
@@ -90,7 +90,7 @@ public class subsystemControl {
 
     /**
      * updates feed,
-     * ensures launchRPM is up to date,
+     * ensures AALaunchRPM is up to date,
      * updates telemetry,
      * executes scheduler,
      */
@@ -98,7 +98,7 @@ public class subsystemControl {
         updateFeed();
         updateLaunch();
         updateDoor();
-        launchRPM = Constants.RobotConstants.launchRPM;
+        launchRPM = Constants.RobotConstants.AALaunchRPM;
         intakepow = Constants.RobotConstants.intakepow;
         runningOpMode.telemetry.update();
         Scheduler.execute();

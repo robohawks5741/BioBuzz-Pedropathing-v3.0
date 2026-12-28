@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.pedro.testOpModes;
-import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.launchRPM;
+import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.AALaunchRPM;
 
 import static java.lang.Math.clamp;
 
@@ -33,7 +33,7 @@ public class flywheelTest extends LinearOpMode {
 
             //manual launcher control
             if (gamepad1.y){
-                subsystemController.submitSubSysRequest(launchRPM,Constants.feedPriorities.driver,1);
+                subsystemController.submitSubSysRequest(AALaunchRPM,Constants.feedPriorities.driver,1);
             } else  {
                 subsystemController.submitSubSysRequest(0,Constants.feedPriorities.driver,1);
                // spinTo = launchControl.spinTo(0, launcher, 200);
@@ -60,9 +60,9 @@ public class flywheelTest extends LinearOpMode {
             }
 
             if (gamepad2.dpadLeftWasPressed()){
-                launchRPM -= 5;
+                AALaunchRPM -= 5;
             } else if (gamepad2.dpadRightWasPressed()){
-                launchRPM += 5;
+                AALaunchRPM += 5;
             }
 
             if (gamepad2.leftBumperWasPressed()) {
@@ -111,7 +111,7 @@ public class flywheelTest extends LinearOpMode {
             telemetry.addData("launchDoorPosition", subsystemController.launchDoor.getPosition());
             telemetry.addData("idlePower", Constants.RobotConstants.idlePower);
             telemetry.addData("cycleStarted", subsystemController.cycleStarted);
-            telemetry.addData("launchRPM", launchRPM);
+            telemetry.addData("AALaunchRPM", AALaunchRPM);
             telemetry.addData("intakePower", subsystemController.intakepow);
             telemetry.addData("feedRPM", subsystemController.feed.getVelocity()*(60.0/ Constants.RobotConstants.intakeTPR));
             telemetry.addData("pauseFeed", subsystemController.pauseFeed);

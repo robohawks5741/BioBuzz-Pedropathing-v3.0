@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
-import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.launchRPM;
+import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.AALaunchRPM;
 
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -34,7 +34,7 @@ public class idlePowerTune extends LinearOpMode {
         while (opModeIsActive()) {
             //manual launcher control
             if (gamepad1.y){
-                subsystemController.submitSubSysRequest(launchRPM,Constants.feedPriorities.driver,1);
+                subsystemController.submitSubSysRequest(AALaunchRPM,Constants.feedPriorities.driver,1);
             } else  {
                 subsystemController.submitSubSysRequest(0,Constants.feedPriorities.driver,1);
                 // spinTo = launchControl.spinTo(0, launcher, 200);

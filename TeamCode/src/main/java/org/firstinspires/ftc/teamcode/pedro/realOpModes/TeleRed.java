@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedro.realOpModes;
 
 
-import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.launchRPM;
+import static org.firstinspires.ftc.teamcode.pedro.Constants.RobotConstants.AALaunchRPM;
 import static java.lang.Math.clamp;
 
 import com.pedropathing.follower.Follower;
@@ -41,7 +41,7 @@ public class TeleRed extends LinearOpMode {
         while (opModeIsActive()) {
             //manual launcher control
             if (gamepad1.y) {
-                subsystemController.submitSubSysRequest(launchRPM, Constants.feedPriorities.driver, 1);
+                subsystemController.submitSubSysRequest(AALaunchRPM, Constants.feedPriorities.driver, 1);
             } else {
                 subsystemController.submitSubSysRequest(0, Constants.feedPriorities.driver, 1);
             }
@@ -103,9 +103,9 @@ public class TeleRed extends LinearOpMode {
             }
 
             if (gamepad2.dpadLeftWasPressed()){
-                launchRPM -= 5;
+                AALaunchRPM -= 5;
             } else if (gamepad2.dpadRightWasPressed()){
-                launchRPM += 5;
+                AALaunchRPM += 5;
             }
 
             if (gamepad2.leftBumperWasPressed()) {
