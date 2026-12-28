@@ -28,7 +28,7 @@ public class RedAutoMoveOnly extends LinearOpMode {
         autoConstants.setAutoSide(isRedSide);
 
 
-        follower.setPose(autoConstants.auto1Start);
+        follower.setPose(autoConstants.autoStartA);
 
         // autoController.initializeAutoControl(this,isRedSide);
         subsystemController.initializeSubsystems(this);

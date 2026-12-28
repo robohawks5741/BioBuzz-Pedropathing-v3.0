@@ -16,7 +16,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.autoConstants;
-import org.firstinspires.ftc.teamcode.pedro.driverAssistControl;
 import org.firstinspires.ftc.teamcode.pedro.subsystemControl;
 
 @Autonomous(name = "#AutoBasicRed")
@@ -43,7 +42,7 @@ public class AutoBasicRed extends LinearOpMode {
         autoConstants.setAutoSide(isRedSide);
 
 
-        follower.setPose(autoConstants.auto1Start);
+        follower.setPose(autoConstants.autoStartA);
 
        // autoController.initializeAutoControl(this,isRedSide);
         subsystemController.initializeSubsystems(this);
@@ -63,13 +62,13 @@ public class AutoBasicRed extends LinearOpMode {
         );
         Command leg1 =
                 follow(follower,
-                        line(autoConstants.auto1Start, isRedSide? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueRightCell)
-                                .constant(autoConstants.auto1Start.heading()));
+                        line(autoConstants.autoStartA, isRedSide? Constants.RobotConstants.redRightCell : Constants.RobotConstants.blueRightCell)
+                                .constant(autoConstants.autoStartA.heading()));
 
         Command auto = sequential(
                 leg1,
                 subsystemController.launchCycle(),
-                parallel(follow(follower, curve(isRedSide? redRightCell: blueRightCell, autoConstants.path2Control1, autoConstants.path2Control2, autoConstants.path2).linear(autoConstants.auto1Start, autoConstants.path2)),
+                parallel(follow(follower, curve(isRedSide? redRightCell: blueRightCell, autoConstants.path2Control1, autoConstants.path2Control2, autoConstants.path2).linear(autoConstants.autoStartA, autoConstants.path2)),
                         runIntake, updateTeleStart),
                 updateTeleStart
         );

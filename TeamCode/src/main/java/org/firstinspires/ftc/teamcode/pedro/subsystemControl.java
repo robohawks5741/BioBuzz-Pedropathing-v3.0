@@ -20,10 +20,12 @@ public class subsystemControl {
     public DcMotorEx launchMotor;
     public DcMotorEx launchMotor2;
     public DcMotorEx feed;
-    public double intakepow = 0.775;
+    public double intakepow = Constants.RobotConstants.intakepow;
     public Servo launchDoor;
     public double targetRPM;
-    double overspeedTolerance = 20;
+    int throughput = 0;
+    boolean throughputChecked = false;
+    double overspeedTolerance = 10;
     public boolean cycleStarted = false;
     public boolean pauseFeed = true;
     public ElapsedTime elapsedTime = new ElapsedTime(ElapsedTime.Resolution.SECONDS);
@@ -84,6 +86,8 @@ public class subsystemControl {
 
     }
 
+    public int getThroughput() {return throughput;}
+
     /**
      * updates feed,
      * ensures launchRPM is up to date,
@@ -95,6 +99,7 @@ public class subsystemControl {
         updateLaunch();
         updateDoor();
         launchRPM = Constants.RobotConstants.launchRPM;
+        intakepow = Constants.RobotConstants.intakepow;
         runningOpMode.telemetry.update();
         Scheduler.execute();
     }
@@ -143,22 +148,27 @@ public class subsystemControl {
                 //Every cycle that it's running, spin to 3000 rpm and submit feed request to feed if up to speed
                 .setExecute(() -> {
 
-                    double motorRPM = launchMotor2.getVelocity()*(60.0/28.0);
+                    double motorRPM = launchMotor2.getVelocity() * (60.0 / 28.0);
                     cycleStarted = true;
                     submitSubSysRequest(launchRPM, feedPriorities.launchCycle, 1);
-                    if (targetRPM - motorRPM < 50 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
+                    if (targetRPM - motorRPM < 100 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
                         //submitSubSysRequest(1, feedPriorities.launchCycle, 0);
                         /*if (elapsedTime.time(TimeUnit.SECONDS) < 0.75) {
                             submitSubSysRequest(1,feedPriorities.launchCycle,0);
                         } else {
                             submitSubSysRequest(0.7, feedPriorities.launchCycle, 0);
                         }*/
-                        submitSubSysRequest(intakepow,feedPriorities.launchCycle,0);
+                        submitSubSysRequest(intakepow, feedPriorities.launchCycle, 0);
+                        throughputChecked = false;
 
 
-                    }  else {
+                    } else {
                         if (pauseFeed) {
                             submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
+                        }
+                        if (targetRPM - motorRPM > 200 && elapsedTime.time(TimeUnit.SECONDS) > 0.4 && !throughputChecked) {
+                            throughput += 1;
+                            throughputChecked = true;
                         }
                     }
                     //telemetry.addData("LaunchCycleRunning", true);
@@ -167,7 +177,7 @@ public class subsystemControl {
                 })
 
                 //Ends launch cycle when time is up
-                .setDone(()-> elapsedTime.time(TimeUnit.SECONDS) > finalLaunchTime)
+                .setDone(() -> elapsedTime.time(TimeUnit.SECONDS) > finalLaunchTime || throughput >=4)
 
                 //When ended, set rpm to 0, reset the timer, and clear currentFeedRequest so that driver has control again.
                 .setEnd((endCondition) -> {
