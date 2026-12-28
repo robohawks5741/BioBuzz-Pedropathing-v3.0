@@ -44,8 +44,8 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(5.595218928780143);
-        c.yPodOffset.set(0.7323192235991711);
+        c.xPodOffset.set(-2.2625379487285464);
+        c.yPodOffset.set(-0.03949935511341245);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
@@ -53,27 +53,27 @@ public class Constants {
     });
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.1866017019257954);
-                Controller secondaryTranslationalForward = Controller.proportional(0.06894434277227583);
-                Controller primaryTranslationalLateral = Controller.proportional(0.21698406601829842);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.08016981447273541);
+                Controller primaryTranslationalForward = Controller.proportional(0.3560821787107597);
+                Controller secondaryTranslationalForward = Controller.proportional(0.131562850342576);
+                Controller primaryTranslationalLateral = Controller.proportional(0.5477763813322977);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.202388736047804);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.01450348868371092));
-                c.brake.set(Controller.proportionalFeedforward(0.012327965381154282));
+                c.coast.set(Controller.proportionalFeedforward(0.01278668492774844));
+                c.brake.set(Controller.proportionalFeedforward(0.010868682188586174));
 
-                c.headingFeedback.set(Controller.proportional(3.1516857615952887));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.035178249439946734, 0.004353428208947162));
+                c.headingFeedback.set(Controller.proportional(5.221782891523806));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05682952809374199, 0.005336608035632725));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.06703500652155797, 0.045091123233582504));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(8.156958293523568E-4, 0.0015219858943972557));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.05844967251516121, 0.05040398089407204));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0023493038111848824, 0.0021884664295532936));
 
-                c.maxAchievableForwardVelocity.set(74.64342126028554);
-                c.maxAchievableStrafeVelocity.set(64.51809595557175);
-                c.naturalForwardDeceleration.set(56.31050512905357);
-                c.naturalStrafeDeceleration.set(85.56269651583192);
+                c.maxAchievableForwardVelocity.set(65.81273337560503);
+                c.maxAchievableStrafeVelocity.set(53.90796903300943);
+                c.naturalForwardDeceleration.set(35.40090601730021);
+                c.naturalStrafeDeceleration.set(61.22238554402921);
             }
     );
     @Configurable
@@ -81,24 +81,33 @@ public class Constants {
     public static class RobotConstants {
         public static int selectedPath = 0;
 
-        public static double launchRPM = 2075;
-        public static double idlePower = 0.5;
+        public static double launchRPM = 1915;
+        public static double idlePower = 0.625;
+        public static double intakepow = 0.775;
 
         public static double intakeTPR = 145.1;
         public static double launchTPR = 28;
 
+
         public static PoseFactory poseFactory = PoseFactory.degrees();
 
-        public static Pose redNorthCellAim = poseFactory.of(58, 96, 0);
-        public static Pose redSouthCellAim = poseFactory.of(58, 46, 0);
-        public static Pose blueNorthCellAim = poseFactory.of(86, 96, 0);
-        public static Pose blueSouthCellAim = poseFactory.of(86, 46, 0);
+        public static Pose redLeftCellAim = poseFactory.of(58, 96, 0);
+        public static Pose redRightCellAim = poseFactory.of(58, 46, 0);
+        public static Pose blueRightCellAim = poseFactory.of(86, 96, 0);
+        public static Pose blueLeftCellAim = poseFactory.of(86, 46, 0);
 
-        public static Pose start = poseFactory.of(8, 136, 0);
-        public static Pose redNorthCell = poseFactory.of(58, 110, -90);
-        public static Pose redSouthCell = poseFactory.of(58, 32, 90);
-        public static Pose blueNorthCell = poseFactory.of(86, 110, -90);
-        public static Pose blueSouthCell = poseFactory.of(86, 32, 90);
+
+
+        public static Pose redStart = poseFactory.of(10.5, 133.25, 0);
+        public static Pose blueStart = poseFactory.of(131,9,180);
+        public static Pose updatedRedStart = poseFactory.of(9, 132.5, 0);
+        public static Pose updatedBlueStart = poseFactory.of(132,8.5,180);
+        public static Pose redLeftCell = poseFactory.of(68, 125, -90);
+        public static Pose redRightCell = poseFactory.of(66, 13, 90);
+        public static Pose blueRightCell = poseFactory.of(76, 126, -90);
+        public static Pose blueLeftCell = poseFactory.of(76, 18, 90);
+        public static Pose resetRed = poseFactory.of(25, 132, 180);
+        public static Pose resetBlue = poseFactory.of(114.5, 9, 0);
 
     }
 

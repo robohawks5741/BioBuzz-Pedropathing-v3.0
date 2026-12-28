@@ -60,15 +60,19 @@ public class flywheelTest extends LinearOpMode {
             }
 
             if (gamepad2.dpadLeftWasPressed()){
-                launchRPM -= 25;
+                launchRPM -= 5;
             } else if (gamepad2.dpadRightWasPressed()){
-                launchRPM += 25;
+                launchRPM += 5;
             }
 
             if (gamepad2.leftBumperWasPressed()) {
                 subsystemController.intakepow -= 0.025;
             } else if (gamepad2.rightBumperWasPressed()) {
                 subsystemController.intakepow += 0.025;
+            }
+
+            if (gamepad2.xWasPressed()) {
+                subsystemController.pauseFeed = !subsystemController.pauseFeed;
             }
 
             //manual launcher door control
@@ -109,6 +113,8 @@ public class flywheelTest extends LinearOpMode {
             telemetry.addData("cycleStarted", subsystemController.cycleStarted);
             telemetry.addData("launchRPM", launchRPM);
             telemetry.addData("intakePower", subsystemController.intakepow);
+            telemetry.addData("feedRPM", subsystemController.feed.getVelocity()*(60.0/ Constants.RobotConstants.intakeTPR));
+            telemetry.addData("pauseFeed", subsystemController.pauseFeed);
 
             if (subsystemController.cycleStarted) {
                 gamepad1.rumble(1,1,10);

@@ -20,18 +20,31 @@ public class subsystemControl {
     public DcMotorEx launchMotor;
     public DcMotorEx launchMotor2;
     public DcMotorEx feed;
-    public double intakepow = 0.6;
+    public double intakepow = Constants.RobotConstants.intakepow;
     public Servo launchDoor;
     public double targetRPM;
-    double overspeedTolerance = 50;
+    int throughput = 0;
+    boolean throughputChecked = false;
+    double overspeedTolerance = 10;
     public boolean cycleStarted = false;
+    public boolean pauseFeed = true;
     public ElapsedTime elapsedTime = new ElapsedTime(ElapsedTime.Resolution.SECONDS);
     public VoltageSensor batteryVoltageSensor;
     public double launchRPM = Constants.RobotConstants.launchRPM;
     OpMode runningOpMode;
     public double launchDoorClosed = 0.27;
     public double launchDoorOpen = 0.19;
+    /**
+     * Class for feed request (constructor).
+     * on: whether to run the feed or not.
+     * priority: the priority of the feed request.
+     */
+    public class subSysRequest {
+        double value;
+        int priority;
+        // int system;
 
+    }
 
     //The current feed request to be sent to the updateFeed() method to actually run feed
     subSysRequest currentFeedRequest = new subSysRequest();
@@ -40,17 +53,7 @@ public class subsystemControl {
 
 
 
-    /**
-     * Class for feed request (constructor).
-     * on: whether to run the feed or not.
-     * priority: the priority of the feed request.
-     */
-    class subSysRequest {
-        double value;
-        int priority;
-       // int system;
 
-    }
 
     /**
      * initializes all subsystems.
@@ -61,8 +64,10 @@ public class subsystemControl {
         //launch motors
         launchMotor = opMode.hardwareMap.get(DcMotorEx.class, "testMotor2");
         launchMotor2 = opMode.hardwareMap.get(DcMotorEx.class, "testMotor");
-        launchMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        launchMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
+        launchMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        launchMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
+        launchMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        launchMotor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
 
         //feed motor
@@ -81,6 +86,8 @@ public class subsystemControl {
 
     }
 
+    public int getThroughput() {return throughput;}
+
     /**
      * updates feed,
      * ensures launchRPM is up to date,
@@ -92,6 +99,7 @@ public class subsystemControl {
         updateLaunch();
         updateDoor();
         launchRPM = Constants.RobotConstants.launchRPM;
+        intakepow = Constants.RobotConstants.intakepow;
         runningOpMode.telemetry.update();
         Scheduler.execute();
     }
@@ -106,7 +114,7 @@ public class subsystemControl {
 
 
         double launchTime = 4- Math.pow((-(batteryVoltageSensor.getVoltage()-13)/2), 1.8);
-        launchTime = 3;
+        launchTime = 3.5;
 
         //checks if still within time limit (launchTime)
         //if yes, spin to 3000 rpm and submit feed request to feed if up to speed
@@ -139,21 +147,29 @@ public class subsystemControl {
                 })
                 //Every cycle that it's running, spin to 3000 rpm and submit feed request to feed if up to speed
                 .setExecute(() -> {
-                    double motorRPM = launchMotor.getVelocity()*(60.0/28.0);
+
+                    double motorRPM = launchMotor2.getVelocity() * (60.0 / 28.0);
                     cycleStarted = true;
                     submitSubSysRequest(launchRPM, feedPriorities.launchCycle, 1);
-                    if (Math.abs(targetRPM - motorRPM) < 75 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
+                    if (targetRPM - motorRPM < 100 && elapsedTime.time(TimeUnit.SECONDS) > 0.4) {
                         //submitSubSysRequest(1, feedPriorities.launchCycle, 0);
                         /*if (elapsedTime.time(TimeUnit.SECONDS) < 0.75) {
                             submitSubSysRequest(1,feedPriorities.launchCycle,0);
                         } else {
                             submitSubSysRequest(0.7, feedPriorities.launchCycle, 0);
                         }*/
-                        submitSubSysRequest(intakepow,feedPriorities.launchCycle,0);
+                        submitSubSysRequest(intakepow, feedPriorities.launchCycle, 0);
+                        throughputChecked = false;
 
 
-                    }  else {
-                        submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
+                    } else {
+                        if (pauseFeed) {
+                            submitSubSysRequest(0.0, feedPriorities.launchCycle, 0);
+                        }
+                        if (targetRPM - motorRPM > 200 && elapsedTime.time(TimeUnit.SECONDS) > 0.4 && !throughputChecked) {
+                            throughput += 1;
+                            throughputChecked = true;
+                        }
                     }
                     //telemetry.addData("LaunchCycleRunning", true);
 
@@ -161,7 +177,7 @@ public class subsystemControl {
                 })
 
                 //Ends launch cycle when time is up
-                .setDone(()-> elapsedTime.time(TimeUnit.SECONDS) > finalLaunchTime)
+                .setDone(() -> elapsedTime.time(TimeUnit.SECONDS) > finalLaunchTime || throughput >=4)
 
                 //When ended, set rpm to 0, reset the timer, and clear currentFeedRequest so that driver has control again.
                 .setEnd((endCondition) -> {
@@ -183,7 +199,15 @@ public class subsystemControl {
      * If within tolerance, medium power to keep it that speed
      */
     public Command spinTo = instant(()-> {
-        double motorRPM = launchMotor.getVelocity()*(60.0/28.0);
+        double motorRPM = 0;
+        if (launchMotor.getVelocity() == 0){
+            motorRPM = launchMotor2.getVelocity()*(60.0/28.0);
+        } else if (launchMotor2.getVelocity() == 0){
+            motorRPM = launchMotor.getVelocity()*(60.0/28.0);
+        } else if (launchMotor.getVelocity() != 0 && launchMotor2.getVelocity() != 0){
+            motorRPM = (launchMotor.getVelocity()+launchMotor2.getVelocity())/2*(60.0/28.0);
+        }
+
         if (targetRPM +overspeedTolerance < motorRPM || targetRPM == 0){
             launchMotor.setPower(0);
         } else if (targetRPM > motorRPM+50 && motorRPM >= 0) {
@@ -193,6 +217,7 @@ public class subsystemControl {
         }else {
             launchMotor.setPower(0);
         }
+
         launchMotor2.setPower(launchMotor.getPower());
     });
 
@@ -298,7 +323,9 @@ public class subsystemControl {
      * @param power whether to run the feed or not
      */
     private void feed(double power) {
-        feed.setPower(power);
+        double rpm = power * 750;
+        double tps = rpm * Constants.RobotConstants.intakeTPR/60;
+        feed.setVelocity(tps);
     }
 
     /**
