@@ -115,10 +115,7 @@ public class driverAssistControl {
                 updateFollowCommand();
                 Scheduler.schedule(followCommand);
             }
-            if (Math.abs(Math.hypot(follower.pose().x() - targetCell.x(), follower.pose().y() - targetCell.y()))<1.5){
-                clearFollow();
-                clearAuto();
-            }
+
             //Scheduler.execute(); //execute the scheduler--in this case, the follow command
 
             //if in aim only mode, path is just turning to aim
@@ -128,6 +125,11 @@ public class driverAssistControl {
                 clearFollow();
                 updateFollowCommand();
                 Scheduler.schedule(followCommand);
+            }
+
+            if (Math.abs(Math.hypot(follower.pose().x() - targetCell.x(), follower.pose().y() - targetCell.y()))<1.5){
+                clearFollow();
+                clearAuto();
             }
 
         } else {
@@ -169,12 +171,17 @@ public class driverAssistControl {
                 only when path has changed due to driver input) */
     }
 
+    /**
+     * Updates follow command with currentPath
+     */
     public void updateFollowCommand(){
         followCommand = follow(follower, currentPath);
     }
 
 
-
+    /**
+     * Clears the follow command if it exists
+     */
     public void clearFollow(){
         if (followCommand != null) {
             followCommand.cancel();
