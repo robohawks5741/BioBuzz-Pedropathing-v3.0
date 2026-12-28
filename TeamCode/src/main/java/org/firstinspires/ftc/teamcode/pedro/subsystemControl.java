@@ -76,7 +76,7 @@ public class subsystemControl {
         feed.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         feed.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         feed.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        
+
 
 
         launchDoor = opMode.hardwareMap.get(Servo.class, "launchDoor");
@@ -316,11 +316,11 @@ public class subsystemControl {
         currentDoorRequest = null;
     }
 
-//Todo find maximum velocity under maximum load
-    
+    //TODO: Make feed velocity-based rather than power based
+
     /**
-     * Sets the velocity of the feed motor
-     * @param power modifier of velocity from (-1,1) where 1 is max velocity under load
+     * Sets the power of the feed motor
+     * @param power whether to run the feed or not
      */
     private void feed(double power) {
         double rpm = power * 750;
