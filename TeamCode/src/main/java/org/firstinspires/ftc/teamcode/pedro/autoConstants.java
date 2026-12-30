@@ -8,6 +8,9 @@ import com.pedropathing.paths.interpolator.Interpolator;
 
 public class autoConstants {
     public static PoseFactory poseFactory = PoseFactory.degrees();
+
+    public Pose leftAim = poseFactory.of(0,0,0);
+    public Pose rightAim = poseFactory.of(0,0,0);
     public Pose autoStartA = poseFactory.of(0,0,0);
     public Pose start = poseFactory.of(0,0,0);
     public Pose path2 = poseFactory.of(0,0,0);
@@ -25,11 +28,16 @@ public class autoConstants {
     public Pose launchLToFlowerWSegment2Heading = poseFactory.of(0, 0, 0);
 
 
-
-
+    /**
+     * Sets up and mirrors positions depending on alliance color
+     * @param isRedSide true if red alliance, false if blue
+     */
     public void setAutoSide(boolean isRedSide){
         poseFactory = isRedSide? PoseFactory.degrees() : PoseFactory.degrees().mirrorAroundPoint(70.75, 70.75);
         autoStartA = poseFactory.of(59, 7, 90);
+
+        leftAim = poseFactory.of(57.7,89.5,0);
+        rightAim = poseFactory.of(57.7, 52,0);
 
         start = poseFactory.of(65, 12, 90);
         path2 = poseFactory.of(20, 94, 90);

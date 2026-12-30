@@ -82,6 +82,11 @@ public class Constants {
         public static int selectedPath = 0;
 
         public static double AALaunchRPM = 1915;
+        public static double closeLaunchRPM = 1890;
+        public static double farLaunchRPM = 2000;
+
+        public static double LaunchInterpolatorM = 10.71;
+        public static double LaunchInterpolatorB = 1567.59;
         public static double idlePower = 0.625;
         public static double intakepow = 0.775;
 
